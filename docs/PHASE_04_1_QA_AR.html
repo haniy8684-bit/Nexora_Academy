@@ -1,0 +1,317 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تدقيق الجاهزية الهندسية 04.1</title><style>body{max-width:63rem;margin:3rem auto;padding:0 1.2rem;font:17px/1.8 system-ui;color:#20373b}th,td{text-align:start;padding:.5rem;border-bottom:1px solid #bcc}table{border-collapse:collapse;width:100%}h1,h2{color:#145550}pre{direction:ltr;text-align:left;overflow:auto;background:#f3f6f5;padding:1rem}code{overflow-wrap:anywhere}</style><main><h1>المرحلة 04.1 · التحقق من جاهزية الإصدار</h1><p>4 ديسمبر 2026 · أعدّه Codex · مرشح هندسي ينتظر موافقة المؤسس على الحفظ. أُجري التشغيل من مجلدي استخراج منفصلين للحزمة النهائية.</p>
+<h2>نتائج التوافق</h2><table><tr><th>بيئة التشغيل</th><th>Pytest</th><th>تغطية الأسطر والفروع</th><th>نتائج القرارات الحرجة</th></tr><tr><td>Linux CPython 3.13.8</td><td>93 و37 فرعياً</td><td>98.99%</td><td>300/300</td></tr><tr><td>Linux CPython 3.14.2</td><td>93 و37 فرعياً</td><td>99.05%</td><td>304/304</td></tr><tr><td>Windows الأصلي وColab الفعلي</td><td colspan="3">معلّقان. اختُبر الدفتر بمزوّد اصطناعي محلي.</td></tr></table><p>اشتُق مقام القرارات من تعليمات كل مفسّر مع نفس نطاق القياس. نُفّذ 3/6 من اتجاهات بروتوكول خروج مدير السياق المنفصلة في كل بيئة. بقيت مسارات Windows في runtime.py خارج القياس الفعلي، وسجل مفسّر 3.13 أيضاً سطراً غير مغطى في cloud.py. نفّذ Hypothesis مئة حالة ناجحة لكل خاصية من الخاصيتين في كل بيئة.</p>
+<h2>العيوب وتصحيحها</h2><p>أُعيد إنتاج فشل استيراد annotationlib في اختبار عقد المزوّد على 3.13.8. يفحص الاختبار الآن اسم النوع باستخدام inspect في 3.13 وواجهة annotationlib الأصلية في 3.14، ويفحص النوع الفعلي وترتيب الوسائط وقيمة الإرجاع في كليهما. غياب Hypothesis في المفسّر النظيف يمنع جمع اختبارات الخصائص. أُرفقت قائمة بإصدارات أدوات الاختبار وتعليمات بيئة معزولة. أظهرت مقارنة فهرسي 04 و04.1 تطابق بايتات ملفات التطبيق كافة. بقيت اختبارات 03.3 الأصلية مطابقة لتثبيت Git.</p>
+<h2>الاختبار الوظيفي والأمني</h2><p>اجتازت الاختبارات المحركات السبعة، بما يشمل حدود الصف والصفحة، رفض تجاوز صلاحية المعلّم، الفصل بين التوقيعات، منع قبول مراجعة قديمة، رفض إعادة المحاولة بإجابات متعارضة، استرجاع سجل المراجعة، كشف العبث والإيقاف الطارئ. نجح Ruff وMypy لـ21 ملفاً في التطبيق. سجّل Bandit صفراً في التطبيق وتنبيهين منخفضين B404 وB603 في مشغّل القياس عند استيراد subprocess واستدعاء مفسّر محدد بمعاملات ثابتة.</p><p>كشف pip-audit تنبيهات في pip 25.2 الذي أنشأه مفسّر 3.13 في البيئة المؤقتة. رُقّيت الأداة إلى 26.3 وثُبّت إصدارها في متطلبات التحقق. انتهى الفحص الصارم دون ثغرات تبعيات معروفة في كلتا البيئتين. لم يكشف نطاق الفحوص عيباً مفتوحاً معروفاً عالي الشدة أو حرجاً.</p>
+<h2>سلامة الحزمة والحقوق</h2><p>تطابق الفهرس الداخلي مع الفهرس المستقل وقائمة السماح وبصمات الملفات الـ48. أعاد كل استخراج بناء الأرشيف ذاته بايتاً ببايت. تحققت بصمتا إصداري 03.3 و04 أيضاً. بصمة المرشح <code>ea3cf53bf7580941530c656bbe0b9dd57ba7ac53d2c7240c47d1be85bd0e5b04</code>.</p><p>اقتصر ترشيح Git على ملفات نصية محددة. شمل الفحص صيغ المفاتيح والرموز وكلمات المرور ومؤشرات بيانات الاتصال والهوية وترويسة SQLite والملفات الثنائية والروابط الرمزية. خلت خلايا الدفتر المضمّن من المخرجات والمرفقات. التعليمات والمقتطفات العربية أمثلة اصطناعية موضّحة المصدر، ولم يظهر كتاب أو أصل وسائط خاص أو مادة غير مرخّصة ضمن المرشّحات. هذا فحص محلي محدود بالأنماط ومراجعة المصدر، وتبقى حقوق أي محتوى رسمي مستقبلي خاضعة للتحقق المستقل.</p>
+<h2>نطاق موافقة الحفظ</h2><p>6 ملفات متتبعة معدّلة و14 ملفاً جديداً. الفهرس المرحلي فارغ. تبقى الحزم وبصماتها وفهارس التسليم وبيانات التشغيل والمخابئ خارج القائمة. التوصية هي قبول الحفظ الهندسي المبدئي للمسارات أدناه. مراجعة المؤهلات والمحتوى الرسمي والنشر والإنتاج قرارات مستقلة.</p><pre>.gitignore
+deployment/build_package.py
+deployment/critical_branches.py
+deployment/requirements-qa.txt
+docs/PHASE_04_1_CHECKPOINT.md
+docs/PHASE_04_1_QA_AR.html
+docs/PHASE_04_CHECKPOINT.md
+docs/PHASE_04_ENGINE.md
+docs/PHASE_04_QA_AR.html
+nexora/adaptive.py
+nexora/assessment.py
+nexora/cinema.py
+nexora/curriculum.py
+nexora/education_quality.py
+nexora/engine.py
+nexora/policy.py
+nexora/storage.py
+nexora/supervision.py
+nexora/teacher.py
+tests/test_education.py</pre><details><summary>مخرجات المفسّر 3.13.8</summary><pre>.............................................................................................               [100%]
+============================ Hypothesis Statistics =============================
+tests/test_hardening.py::ScreeningTest::test_security_requires_integer_zero_transfers:
+
+  - during generate phase (0.24 seconds):
+    - Typical runtimes: ~ 0-3 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_hardening.py::ScreeningTest::test_sources_require_nonempty_list_of_nonblank_text:
+
+  - during generate phase (0.41 seconds):
+    - Typical runtimes: ~ 0-4 ms, of which ~ 0-3 ms in data generation
+    - 100 passing, 0 failing, and 7 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+93 passed, 37 subtests passed in 25.04s
+Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+nexora/__init__.py                1      0      0      0 100.00%
+nexora/__main__.py              112      0     40      0 100.00%
+nexora/adaptive.py               29      0      4      0 100.00%
+nexora/assessment.py             31      0      4      0 100.00%
+nexora/backup.py                100      0      8      0 100.00%
+nexora/cinema.py                 15      0      2      0 100.00%
+nexora/cloud.py                 175      1     26      0  99.50%   34
+nexora/council.py                73      0     20      0 100.00%
+nexora/council_dashboard.py      57      0     20      0 100.00%
+nexora/council_roles.py          19      0      0      0 100.00%
+nexora/curriculum.py             45      0     12      0 100.00%
+nexora/dashboard.py              27      0      0      0 100.00%
+nexora/education_quality.py      21      0      0      0 100.00%
+nexora/engine.py                290      0     48      0 100.00%
+nexora/policy.py                 23      0      2      0 100.00%
+nexora/quality.py                32      0     14      0 100.00%
+nexora/runtime.py                51     10     28      3  81.01%   14-&gt;16, 34-35, 49-59
+nexora/security.py               84      0     12      0 100.00%
+nexora/storage.py                81      0     16      0 100.00%
+nexora/supervision.py            29      0      6      0 100.00%
+nexora/teacher.py                23      0      2      0 100.00%
+--------------------------------------------------------------------------
+TOTAL                          1318     11    264      3  98.99%
+{
+  &quot;covered&quot;: 1650,
+  &quot;critical_observed&quot;: 300,
+  &quot;critical_total&quot;: 300,
+  &quot;executable&quot;: 1662,
+  &quot;missing_branches&quot;: [],
+  &quot;missing_with_exit&quot;: [
+    &quot;with-exit/engine.py:Engine.perform:117:1174:target&quot;,
+    &quot;with-exit/security.py:change:53:1126:target&quot;,
+    &quot;with-exit/security.py:session:115:500:target&quot;
+  ],
+  &quot;modules&quot;: {
+    &quot;__init__.py&quot;: [
+      1,
+      1
+    ],
+    &quot;__main__.py&quot;: [
+      117,
+      117
+    ],
+    &quot;adaptive.py&quot;: [
+      47,
+      47
+    ],
+    &quot;assessment.py&quot;: [
+      48,
+      48
+    ],
+    &quot;backup.py&quot;: [
+      110,
+      110
+    ],
+    &quot;cinema.py&quot;: [
+      31,
+      31
+    ],
+    &quot;cloud.py&quot;: [
+      187,
+      187
+    ],
+    &quot;council.py&quot;: [
+      80,
+      80
+    ],
+    &quot;council_dashboard.py&quot;: [
+      64,
+      64
+    ],
+    &quot;council_roles.py&quot;: [
+      106,
+      106
+    ],
+    &quot;curriculum.py&quot;: [
+      67,
+      67
+    ],
+    &quot;dashboard.py&quot;: [
+      36,
+      36
+    ],
+    &quot;education_quality.py&quot;: [
+      35,
+      35
+    ],
+    &quot;engine.py&quot;: [
+      335,
+      335
+    ],
+    &quot;policy.py&quot;: [
+      42,
+      42
+    ],
+    &quot;quality.py&quot;: [
+      37,
+      37
+    ],
+    &quot;runtime.py&quot;: [
+      42,
+      54
+    ],
+    &quot;security.py&quot;: [
+      92,
+      92
+    ],
+    &quot;storage.py&quot;: [
+      82,
+      82
+    ],
+    &quot;supervision.py&quot;: [
+      54,
+      54
+    ],
+    &quot;teacher.py&quot;: [
+      37,
+      37
+    ]
+  },
+  &quot;processes&quot;: 27,
+  &quot;with_exit_observed&quot;: 3,
+  &quot;with_exit_total&quot;: 6
+}</pre></details><details><summary>مخرجات المفسّر 3.14.2</summary><pre>.............................................................................................               [100%]
+============================ Hypothesis Statistics =============================
+tests/test_hardening.py::ScreeningTest::test_security_requires_integer_zero_transfers:
+
+  - during generate phase (0.16 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which &lt; 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_hardening.py::ScreeningTest::test_sources_require_nonempty_list_of_nonblank_text:
+
+  - during generate phase (0.20 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 7 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+93 passed, 37 subtests passed in 22.25s
+Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+nexora/__init__.py                1      0      0      0 100.00%
+nexora/__main__.py              112      0     40      0 100.00%
+nexora/adaptive.py               29      0      4      0 100.00%
+nexora/assessment.py             31      0      4      0 100.00%
+nexora/backup.py                100      0      8      0 100.00%
+nexora/cinema.py                 15      0      2      0 100.00%
+nexora/cloud.py                 175      0     26      0 100.00%
+nexora/council.py                73      0     20      0 100.00%
+nexora/council_dashboard.py      57      0     20      0 100.00%
+nexora/council_roles.py          13      0      0      0 100.00%
+nexora/curriculum.py             45      0     12      0 100.00%
+nexora/dashboard.py              27      0      0      0 100.00%
+nexora/education_quality.py      21      0      0      0 100.00%
+nexora/engine.py                290      0     48      0 100.00%
+nexora/policy.py                 23      0      2      0 100.00%
+nexora/quality.py                32      0     14      0 100.00%
+nexora/runtime.py                51     10     28      3  81.01%   14-&gt;16, 34-35, 49-59
+nexora/security.py               84      0     12      0 100.00%
+nexora/storage.py                81      0     16      0 100.00%
+nexora/supervision.py            29      0      6      0 100.00%
+nexora/teacher.py                23      0      2      0 100.00%
+--------------------------------------------------------------------------
+TOTAL                          1312     10    264      3  99.05%
+{
+  &quot;covered&quot;: 1649,
+  &quot;critical_observed&quot;: 304,
+  &quot;critical_total&quot;: 304,
+  &quot;executable&quot;: 1661,
+  &quot;missing_branches&quot;: [],
+  &quot;missing_with_exit&quot;: [
+    &quot;with-exit/engine.py:Engine.perform:117:1262:target&quot;,
+    &quot;with-exit/security.py:change:53:1198:target&quot;,
+    &quot;with-exit/security.py:session:115:538:target&quot;
+  ],
+  &quot;modules&quot;: {
+    &quot;__init__.py&quot;: [
+      1,
+      1
+    ],
+    &quot;__main__.py&quot;: [
+      117,
+      117
+    ],
+    &quot;adaptive.py&quot;: [
+      47,
+      47
+    ],
+    &quot;assessment.py&quot;: [
+      48,
+      48
+    ],
+    &quot;backup.py&quot;: [
+      110,
+      110
+    ],
+    &quot;cinema.py&quot;: [
+      31,
+      31
+    ],
+    &quot;cloud.py&quot;: [
+      187,
+      187
+    ],
+    &quot;council.py&quot;: [
+      80,
+      80
+    ],
+    &quot;council_dashboard.py&quot;: [
+      64,
+      64
+    ],
+    &quot;council_roles.py&quot;: [
+      106,
+      106
+    ],
+    &quot;curriculum.py&quot;: [
+      67,
+      67
+    ],
+    &quot;dashboard.py&quot;: [
+      36,
+      36
+    ],
+    &quot;education_quality.py&quot;: [
+      35,
+      35
+    ],
+    &quot;engine.py&quot;: [
+      334,
+      334
+    ],
+    &quot;policy.py&quot;: [
+      42,
+      42
+    ],
+    &quot;quality.py&quot;: [
+      37,
+      37
+    ],
+    &quot;runtime.py&quot;: [
+      42,
+      54
+    ],
+    &quot;security.py&quot;: [
+      92,
+      92
+    ],
+    &quot;storage.py&quot;: [
+      82,
+      82
+    ],
+    &quot;supervision.py&quot;: [
+      54,
+      54
+    ],
+    &quot;teacher.py&quot;: [
+      37,
+      37
+    ]
+  },
+  &quot;processes&quot;: 27,
+  &quot;with_exit_observed&quot;: 3,
+  &quot;with_exit_total&quot;: 6
+}</pre></details></main></html>

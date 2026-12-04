@@ -8,6 +8,14 @@ import sys
 from types import CodeType
 
 SCOPE = {
+    "curriculum.py": "*",
+    "teacher.py": "*",
+    "supervision.py": "*",
+    "assessment.py": "*",
+    "adaptive.py": "*",
+    "cinema.py": "*",
+    "education_quality.py": "*",
+
     "council.py": "*",
     "council_dashboard.py": "*",
     "engine.py": {"Engine.perform", "Engine._authenticate", "Engine._current", "Engine._review",

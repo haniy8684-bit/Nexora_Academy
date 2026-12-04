@@ -8,6 +8,16 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
+    "nexora/curriculum.py",
+    "nexora/teacher.py",
+    "nexora/supervision.py",
+    "nexora/assessment.py",
+    "nexora/adaptive.py",
+    "nexora/cinema.py",
+    "nexora/education_quality.py",
+    "tests/test_education.py",
+    "deployment/requirements-qa.txt",
+    "docs/PHASE_04_ENGINE.md",
     "AGENTS.md", "README.md", "docs/PHASE_03_AR.md", "docs/SECURITY_RECOVERY_AR.md",
     "docs/governance/ORGANIZATION.md", "docs/governance/AUTHORITY_MATRIX.md",
     "docs/governance/ROLES_AND_RESPONSIBILITIES.md", "docs/governance/ORGANIZATION_AR.html",
@@ -53,5 +63,5 @@ def build(output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("output", type=Path, nargs="?", default=ROOT / "deployment/Nexora_Engine_Phase03_3.zip")
+    parser.add_argument("output", type=Path, nargs="?", default=ROOT / "deployment/Nexora_Engine_Phase04_1.zip")
     print(build(parser.parse_args().output))

@@ -1,0 +1,128 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تدقيق محرك التعليم · المرحلة الرابعة</title><style>body{max-width:60rem;margin:3rem auto;padding:0 1.2rem;font:17px/1.8 system-ui;color:#18323a}h1,h2{color:#175649}table{border-collapse:collapse;width:100%}td,th{padding:.5rem;text-align:start;border-bottom:1px solid #cad7d3}pre{overflow:auto;direction:ltr;text-align:left;background:#f3f6f5;padding:1rem}code{overflow-wrap:anywhere}</style><main><h1>محرك التعليم · المرحلة الرابعة</h1><p>تقرير تحقق هندسي محلي · 4 ديسمبر 2026 · إعداد Codex</p><p>أُعيد فحص مرجع 03.3 قبل التطوير. نجح 78 اختباراً و37 فرعياً، وبلغت التغطية 98.86% والقرارات الحرجة 218/218.</p><table><tr><th>الفحص</th><th>نتيجة المرحلة الرابعة</th></tr><tr><td>Pytest في المصدر والاستخراج</td><td>93 اختباراً و37 اختباراً فرعياً في كل تشغيل</td></tr><tr><td>Coverage.py</td><td>99.05%</td></tr><tr><td>القرارات الحرجة</td><td>304/304، وبروتوكول الخروج 3/6</td></tr><tr><td>Ruff وMypy</td><td>نجح الفحصان، 21 ملفاً للتطبيق في Mypy</td></tr><tr><td>Bandit وpip-audit</td><td>صفر ملاحظات في التطبيق وصفر ثغرات تبعيات معروفة وقت الفحص</td></tr><tr><td>التسليم</td><td>47 ملفاً وفهرس MANIFEST.json، وإعادة بناء مطابقة بايتاً ببايت</td></tr></table><h2>نطاق المرشح</h2><p>يدعم نموذج البيانات الصفوف 1–12 والمادة والنظام والسنة والطبعة والفصل والوحدة والدرس والهدف. تستهدف العينة الأردن برمز JO وبنصوص عربية اصطناعية. يتحقق المحرك من حدود الصفحات ومؤشرات المقتطفات. يتولى المؤسس والخبراء التحقق من صفة المصدر الرسمية وحقوقه ودقة النص قبل أي استعمال تعليمي.</p><h2>مسار الاختبار الوظيفي</h2><p>استُخدم مسار act الفعلي لإنشاء تكليف منهجي وتجميع خطة عربية ومعاينة فيلم ورفض توسيع المنهج من حساب معلم. اختبرت الواجهة البرمجية تقديم النسخة وتدقيقها وتصحيحها ورفض توقيع قديم، ثم إصدار اختبار من نسخة معتمدة اصطناعياً وتسجيل نتيجته. تطابق إعادة المحاولة النتيجة الأولى، ويرفض المحرك إعادة رقمها بإجابات مختلفة. يحافظ الاسترجاع على سجل التوقيعات ويكشف تعديل أدلتها خارج المعاملة.</p><h2>القياس وحدوده</h2><p>يشمل Coverage.py الأسطر والفروع في التطبيق. تتركز الفجوة في فحوص Windows الأصلية داخل runtime.py. وُسّع عدّاد قرارات CPython ليشمل الوحدات التعليمية السبع مع نطاق المرحلة السابقة. بقيت ثلاثة اتجاهات خاصة ببروتوكول خروج مدير السياق غير منفذة وتُقاس مستقلة. سجلت إعادة القياس 272624 KiB لذروة ذاكرة العملية الفرعية وفق Linux. لم تُجرَ تجربة سعة على مدرسة كاملة.</p><h2>الأمن والخصوصية</h2><p>يستخدم المسار أدوار الحسابات الحالية ومعاملات SQLite وسجل تدقيق ذي بصمة. يُخزّن ملف التعلم رقم خانة اصطناعية بين 1 و1000. لم يتطلب المحرك شبكة أو حساباً إنتاجياً أو خدمة مدفوعة. أعاد فحص Bandit للتطبيق صفراً، وفي أداة تشغيل الاختبارات تنبيهان منخفضا الشدة B404 وB603. يشغّل الاستدعاء مفسّر Python الحالي بمعاملات ثابتة، ويتطلب شجرة اختبار موثوقة. لم تكشف الفحوص المنفذة خللاً مفتوحاً معروفاً عالي الشدة أو حرجاً.</p><h2>حدود التعليم والاعتماد</h2><p>تختبر بوابة الجودة بنية المراجع والفئة العمرية وتغطية الأسئلة والزمن وحق الاستخدام المصرّح به. لا تتحقق آلياً من صحة الإجابة أو من جودة الوصف الصوتي أو من أصل الكتاب. يلزم حكم بشري مستقل. يعيد المزوّد الوهمي الاختيارات المُدخلة، وتُجمع الشروح والأمثلة من مقتطفات محددة. نموذج التقييم يدعم الاختيار من متعدد، والتوصيات تعتمد نسبة 80% والمتطلبات السابقة المباشرة. تحتاج هذه السياسة إلى تقويم تربوي. لم تُستورد كتب رسمية، ولم تُنتج أفلام، واختبار Colab استخدم مزوّداً اصطناعياً.</p><h2>القرار المتبقي</h2><p>النتيجة مرشح اختُبر هندسياً على Linux. تبقى مراجعة المجلس المستقلة والمراجعات العلمية والتربوية واللغوية وتحقق السلامة وقرار المؤسس للنسخة المحددة شروطاً للاعتماد. نُفّذت الموافقات داخل الاختبارات ببيانات اصطناعية فقط.</p><h2>بصمة المرشح</h2><code dir="ltr">24cad7a428acd208f2e120a6234e6b4e2f23c17ce57a4e889b3cb3f4e7bd4e55</code><details><summary>مخرجات تشغيل الاختبارات والتغطية والقرارات</summary><pre>.............................................................................................               [100%]
+93 passed, 37 subtests passed in 16.86s
+Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+nexora/__init__.py                1      0      0      0 100.00%
+nexora/__main__.py              112      0     40      0 100.00%
+nexora/adaptive.py               29      0      4      0 100.00%
+nexora/assessment.py             31      0      4      0 100.00%
+nexora/backup.py                100      0      8      0 100.00%
+nexora/cinema.py                 15      0      2      0 100.00%
+nexora/cloud.py                 175      0     26      0 100.00%
+nexora/council.py                73      0     20      0 100.00%
+nexora/council_dashboard.py      57      0     20      0 100.00%
+nexora/council_roles.py          13      0      0      0 100.00%
+nexora/curriculum.py             45      0     12      0 100.00%
+nexora/dashboard.py              27      0      0      0 100.00%
+nexora/education_quality.py      21      0      0      0 100.00%
+nexora/engine.py                290      0     48      0 100.00%
+nexora/policy.py                 23      0      2      0 100.00%
+nexora/quality.py                32      0     14      0 100.00%
+nexora/runtime.py                51     10     28      3  81.01%   14-&gt;16, 34-35, 49-59
+nexora/security.py               84      0     12      0 100.00%
+nexora/storage.py                81      0     16      0 100.00%
+nexora/supervision.py            29      0      6      0 100.00%
+nexora/teacher.py                23      0      2      0 100.00%
+--------------------------------------------------------------------------
+TOTAL                          1312     10    264      3  99.05%
+{
+  &quot;covered&quot;: 1649,
+  &quot;critical_observed&quot;: 304,
+  &quot;critical_total&quot;: 304,
+  &quot;executable&quot;: 1661,
+  &quot;missing_branches&quot;: [],
+  &quot;missing_with_exit&quot;: [
+    &quot;with-exit/engine.py:Engine.perform:117:1262:target&quot;,
+    &quot;with-exit/security.py:change:53:1198:target&quot;,
+    &quot;with-exit/security.py:session:115:538:target&quot;
+  ],
+  &quot;modules&quot;: {
+    &quot;__init__.py&quot;: [
+      1,
+      1
+    ],
+    &quot;__main__.py&quot;: [
+      117,
+      117
+    ],
+    &quot;adaptive.py&quot;: [
+      47,
+      47
+    ],
+    &quot;assessment.py&quot;: [
+      48,
+      48
+    ],
+    &quot;backup.py&quot;: [
+      110,
+      110
+    ],
+    &quot;cinema.py&quot;: [
+      31,
+      31
+    ],
+    &quot;cloud.py&quot;: [
+      187,
+      187
+    ],
+    &quot;council.py&quot;: [
+      80,
+      80
+    ],
+    &quot;council_dashboard.py&quot;: [
+      64,
+      64
+    ],
+    &quot;council_roles.py&quot;: [
+      106,
+      106
+    ],
+    &quot;curriculum.py&quot;: [
+      67,
+      67
+    ],
+    &quot;dashboard.py&quot;: [
+      36,
+      36
+    ],
+    &quot;education_quality.py&quot;: [
+      35,
+      35
+    ],
+    &quot;engine.py&quot;: [
+      334,
+      334
+    ],
+    &quot;policy.py&quot;: [
+      42,
+      42
+    ],
+    &quot;quality.py&quot;: [
+      37,
+      37
+    ],
+    &quot;runtime.py&quot;: [
+      42,
+      54
+    ],
+    &quot;security.py&quot;: [
+      92,
+      92
+    ],
+    &quot;storage.py&quot;: [
+      82,
+      82
+    ],
+    &quot;supervision.py&quot;: [
+      54,
+      54
+    ],
+    &quot;teacher.py&quot;: [
+      37,
+      37
+    ]
+  },
+  &quot;processes&quot;: 27,
+  &quot;with_exit_observed&quot;: 3,
+  &quot;with_exit_total&quot;: 6
+}</pre></details><p><a href="PHASE_04_ENGINE.md">نموذج البيانات وأوامر التشغيل</a> · <a href="PHASE_04_CHECKPOINT.md">نقطة الاستئناف</a></p></main></html>

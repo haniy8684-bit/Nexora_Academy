@@ -50,6 +50,22 @@
 !/tests/test_delivery.py
 !/tests/test_security.py
 
+!/nexora/curriculum.py
+!/nexora/teacher.py
+!/nexora/supervision.py
+!/nexora/assessment.py
+!/nexora/adaptive.py
+!/nexora/cinema.py
+!/nexora/education_quality.py
+!/tests/test_education.py
+!/docs/PHASE_04_ENGINE.md
+!/docs/PHASE_04_QA_AR.html
+!/docs/PHASE_04_CHECKPOINT.md
+
+!/deployment/requirements-qa.txt
+!/docs/PHASE_04_1_QA_AR.html
+!/docs/PHASE_04_1_CHECKPOINT.md
+
 # Defense in depth. Keep these local even if later rules broaden the manifest.
 .env
 .env.*

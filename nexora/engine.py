@@ -8,7 +8,16 @@ import unicodedata
 import uuid
 from pathlib import Path
 
-from . import council, security
+from . import (
+    adaptive,
+    assessment,
+    council,
+    curriculum,
+    education_quality,
+    security,
+    supervision,
+    teacher,
+)
 from .council_roles import SEATS
 from .policy import (
     CHECKS,
@@ -35,11 +44,19 @@ def new_id():
 
 
 class Engine:
+    _preview_lesson = education_quality.preview
+    _quiz = assessment.quiz
+    _attempt = adaptive.attempt
+    _recommend = adaptive.recommend
+    _specialist_review = supervision.attest
+    _lesson_plan = teacher.draft
+    _curriculum = curriculum.authorize
     _council_adopt = council.adopt
     _council_scope = council.plan
     _council_attest = council.attest
 
-    def __init__(self, root=None):
+    def __init__(self, root=None, *, lesson_provider=None):
+        self.lesson_provider = lesson_provider if lesson_provider is not None else teacher.MockTeacher()
         self.root = local_root(root)
         self.path = self.root / "core.sqlite3"
         require(self.path.is_file(), "Initialize or restore the local database first")
@@ -116,7 +133,7 @@ class Engine:
                     detail.update({k: v for k, v in result.items() if k != "token"})
                 event(self.db, caller, action, **detail)
                 return result
-            except (Denied, sqlite3.IntegrityError, TypeError) as error:
+            except (Denied, json.JSONDecodeError, RecursionError, sqlite3.IntegrityError, TypeError) as error:
                 self.db.execute("ROLLBACK TO command")
                 event(self.db, caller, "denied", operation=operation or "unknown")
                 failure = Denied(str(error))
@@ -151,6 +168,10 @@ class Engine:
         self.db.execute("UPDATE tasks SET state='failed' WHERE owner=? AND state='running'", (target,))
 
     def _authorize_brief(self, actor, subject, grade, track, curriculum, goal, kind):
+        require(kind != "education", "Use curriculum authorization")
+        return self._create_brief(actor, subject, grade, track, curriculum, goal, kind)
+
+    def _create_brief(self, actor, subject, grade, track, curriculum, goal, kind):
         require(type(grade) is int and 1 <= grade <= 12 and kind in GATES, "Invalid grade or output type")
         key = new_id()
         self.db.execute("INSERT INTO briefs VALUES(?,?,?,?,?,?,?)",
@@ -158,6 +179,7 @@ class Engine:
         return {"brief": key}
 
     def task(self, key):
+        note(key)
         return one(self.db, "SELECT t.*,b.kind FROM tasks t JOIN briefs b ON t.brief=b.id WHERE t.id=?", (key,))
 
     def _assign(self, actor, brief, owner, prerequisites=(), estimated_mib=0):
@@ -237,7 +259,7 @@ class Engine:
                 for row in self.db.execute("SELECT revision FROM nssec_plans WHERE task=? AND revision<? ORDER BY revision",
                                            (task, t["revision"])):
                     earlier.append(council.dossier(self.db, actor, task, row["revision"]))
-            return {"task": dict(t), "brief": dict(one(self.db, "SELECT * FROM briefs WHERE id=?", (t["brief"],))),
+            return {**supervision.history(self.db, t), "task": dict(t), "brief": dict(one(self.db, "SELECT * FROM briefs WHERE id=?", (t["brief"],))),
                     "council": council.dossier(self.db, actor, task, t["revision"]),
                     "previous_council": earlier,
                     "history": history,
@@ -267,6 +289,8 @@ class Engine:
         t = self.task(task)
         require(t["owner"] == actor["id"] and t["state"] == "running", "Invalid submission")
         note(body)
+        if t["kind"] == "education":
+            education_quality.compile_lesson(self.db, t["brief"], body)
         rev, sha = t["revision"] + 1, digest(body)
         self.db.execute("INSERT INTO versions VALUES(?,?,?,?,?)", (task, rev, body, sha, actor["id"]))
         self.db.execute("UPDATE tasks SET state='review',revision=? WHERE id=?", (rev, task))
@@ -290,7 +314,10 @@ class Engine:
         require(actor["role"] == "audit_" + domain and domain in GATES[t["kind"]], "Wrong audit assignment")
         brief = one(self.db, "SELECT * FROM briefs WHERE id=?", (t["brief"],))
         body = one(self.db, "SELECT body FROM versions WHERE task=? AND revision=?", (task, revision))[0]
-        verdict, checks = screen(domain, body, brief)
+        if t["kind"] == "education":
+            verdict, checks = education_quality.screen(self.db, t["brief"], body, domain)
+        else:
+            verdict, checks = screen(domain, body, brief)
         return self._record_review(actor, task, revision, sha, domain, verdict, checks)
 
     def _record_review(self, actor, task, revision, sha, domain, verdict, checks):
@@ -330,6 +357,8 @@ class Engine:
         if not approve:
             self._correction(task)
             return
+        if t["kind"] == "education":
+            supervision.check(self.db, task, revision)
         council.check_release(self.db, task, revision)
         for domain in GATES[t["kind"]]:
             for stage in ("simulation", "expert"):
@@ -368,6 +397,11 @@ ACTIONS = {
     "council_adopt": FOUNDER,
     "council_scope": {"nssec_deputy"},
     "council_attest": set(SEATS) - {"nssec_deputy"},
+    "preview_lesson": {"teacher"},
+    "quiz": {"teacher", "assessment"}, "attempt": {"assessment"}, "recommend": {"assessment", "teacher"},
+    "specialist_review": set(supervision.SPECIALTIES.values()),
+    "lesson_plan": {"teacher"},
+    "curriculum": FOUNDER,
     "enroll": FOUNDER, "revoke": FOUNDER, "authorize_brief": FOUNDER, "assign": MANAGEMENT,
     "depend": MANAGEMENT, "recover": MANAGEMENT, "dispatch_next": MANAGEMENT,
     "start": WORKERS, "submit": WORKERS, "fail": WORKERS,

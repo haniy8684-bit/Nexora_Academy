@@ -82,6 +82,10 @@ def state_digest(db):
             ("nssec_plans", "SELECT * FROM nssec_plans ORDER BY rowid"),
             ("nssec_findings", "SELECT * FROM nssec_findings ORDER BY rowid"),
         )
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='education_findings' AND type='table'").fetchone():
+        tables += (("education_findings", "SELECT * FROM education_findings ORDER BY rowid"),)
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='education_attempts' AND type='table'").fetchone():
+        tables += (("education_attempts", "SELECT * FROM education_attempts ORDER BY rowid"),)
     for table, query in tables:
         stamp.update(table.encode("ascii"))
         for row in db.execute(query):

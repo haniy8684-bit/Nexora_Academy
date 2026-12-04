@@ -56,3 +56,6 @@ ELIGIBLE = {
     "interactive": {"interactive", "engineering"}, "interactive_media": {"interactive", "film", "engineering"},
     "software": {"engineering"},
 }
+
+GATES["education"] = MEDIA
+ELIGIBLE["education"] = {"teacher"}
