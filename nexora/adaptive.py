@@ -49,6 +49,8 @@ def recommend(engine, actor, brief, profile):
     install(engine.db)
     mastery = {}
     for objective in [*catalog["prerequisites"], brief]:
+        if actor["role"] == "teacher":
+            curriculum.check_scope(engine.db, actor["id"], objective)
         row = one(
             engine.db,
             """SELECT coalesce(sum(correct),0),coalesce(sum(total),0)

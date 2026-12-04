@@ -57,8 +57,8 @@ def _snapshot(engine, token, destination):
                 shutil.copyfileobj(src, out)
             require(file_sha(target) == expected, "Snapshot copy verification failed")
             manifest = {"format": 1, "sha256": expected, "audit_head": head}
-            with (folder / "manifest.json").open("x", encoding="utf-8") as out:
-                out.write(canonical(manifest))
+            with (folder / "manifest.json").open("x", encoding="utf-8") as manifest_file:
+                manifest_file.write(canonical(manifest))
             if isinstance(token, security.Session) and not engine.db.execute(
                     "SELECT active FROM actors WHERE id='founder'").fetchone()[0]:
                 engine.db.execute("DELETE FROM sessions WHERE digest=?", (digest(token._bearer),))

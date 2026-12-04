@@ -49,6 +49,8 @@ class Engine:
     _attempt = adaptive.attempt
     _recommend = adaptive.recommend
     _specialist_review = supervision.attest
+    _ai_status = teacher.status
+    _submit_teacher_draft = teacher.submit_draft
     _lesson_plan = teacher.draft
     _curriculum = curriculum.authorize
     _council_adopt = council.adopt
@@ -67,6 +69,9 @@ class Engine:
 
     def close(self):
         self.db.close()
+
+    def ai_status(self, token):
+        return self.perform(token, "ai_status")
 
     @classmethod
     def initialize(cls, root, principal, founder_token, recovery, *, authorized=False):
@@ -126,11 +131,15 @@ class Engine:
                 if one(self.db, "SELECT stopped FROM control")[0]:
                     require(action in {"enroll", "revoke", "clear_stop", "restart"}, "Emergency stop is active")
                 result = getattr(self, "_" + action)(actor, **inputs)
-                detail = {k: v for k, v in inputs.items() if k not in {"body", "agent_credential"}}
-                if "body" in inputs:
-                    detail["sha"] = digest(inputs["body"])
-                if isinstance(result, dict):
-                    detail.update({k: v for k, v in result.items() if k != "token"})
+                if action in EDUCATION_EVENT_FIELDS:
+                    allowed = EDUCATION_EVENT_FIELDS[action]
+                    detail = {k: v for k, v in (inputs | result).items() if k in allowed}
+                else:
+                    detail = {k: v for k, v in inputs.items() if k not in {"body", "agent_credential"}}
+                    if "body" in inputs:
+                        detail["sha"] = digest(inputs["body"])
+                    if isinstance(result, dict):
+                        detail.update({k: v for k, v in result.items() if k != "token"})
                 event(self.db, caller, action, **detail)
                 return result
             except (Denied, json.JSONDecodeError, RecursionError, sqlite3.IntegrityError, TypeError) as error:
@@ -187,6 +196,8 @@ class Engine:
         kind = one(self.db, "SELECT kind FROM briefs WHERE id=?", (brief,))[0]
         role = one(self.db, "SELECT role FROM actors WHERE id=? AND active=1", (owner,))[0]
         require(role in ELIGIBLE[kind], "Owner not eligible for authorized output")
+        if kind == "education":
+            curriculum.check_scope(self.db, owner, brief)
         key = new_id()
         self.db.execute("INSERT INTO tasks(id,brief,owner,state,estimated_mib) VALUES(?,?,?,'queued',?)",
                         (key, brief, owner, estimated_mib))
@@ -246,13 +257,17 @@ class Engine:
                 prefix + d for prefix in ("audit_", "expert_") for d in GATES[t["kind"]]}
             require(actor["role"] in allowed or actor["id"] == t["owner"] or
                     council.may_read(self.db, actor, task, t["revision"]), "Not a task participant")
+            if t["kind"] == "education" and (actor["role"] == "teacher" or actor["role"] in EXPERTS):
+                curriculum.check_scope(self.db, actor["id"], t["brief"])
             def records(sql):
                 return [dict(row) for row in self.db.execute(sql, (task,))]
             history = []
             for row in self.db.execute("SELECT seq,at,actor,action,detail FROM events ORDER BY seq"):
                 detail = json.loads(row["detail"])
                 if detail.get("task") == task:
-                    history.append({"seq": row["seq"], "at": row["at"], "actor": row["actor"],
+                    origin = ({"revision": detail["revision"], "sha": detail["sha"], "ai_output": detail["ai_output"]}
+                              if row["action"] == "submit_teacher_draft" else {})
+                    history.append({**origin, "seq": row["seq"], "at": row["at"], "actor": row["actor"],
                                     "action": row["action"], "reason": detail.get("reason", "")})
             earlier = []
             if (actor["role"] == "founder" or actor["id"] == t["owner"]) and council.governed(self.db, task):
@@ -282,6 +297,8 @@ class Engine:
         owner = replacement or t["owner"]
         role = one(self.db, "SELECT role FROM actors WHERE id=? AND active=1", (owner,))[0]
         require(role in ELIGIBLE[t["kind"]], "Replacement not eligible")
+        if t["kind"] == "education":
+            curriculum.check_scope(self.db, owner, t["brief"])
         self.db.execute("UPDATE tasks SET owner=?, state=? WHERE id=?",
                         (owner, "correction" if t["revision"] else "queued", task))
 
@@ -290,6 +307,7 @@ class Engine:
         require(t["owner"] == actor["id"] and t["state"] == "running", "Invalid submission")
         note(body)
         if t["kind"] == "education":
+            curriculum.check_scope(self.db, actor["id"], t["brief"])
             education_quality.compile_lesson(self.db, t["brief"], body)
         rev, sha = t["revision"] + 1, digest(body)
         self.db.execute("INSERT INTO versions VALUES(?,?,?,?,?)", (task, rev, body, sha, actor["id"]))
@@ -393,13 +411,21 @@ FOUNDER = {"founder"}
 MANAGEMENT = {"executive"}
 WORKERS = set().union(*ELIGIBLE.values())
 AUDITORS = {"audit_" + d for d in CHECKS}
+EDUCATION_EVENT_FIELDS = {
+    "ai_status": set(), "lesson_plan": {"task", "ai_output"},
+    "submit_teacher_draft": {"task", "revision", "sha", "ai_output"},
+    "preview_lesson": {"task"}, "quiz": {"task"},
+    "attempt": {"task", "attempt_number", "correct", "total"}, "recommend": {"brief"},
+}
 ACTIONS = {
+    "ai_status": {"founder", "executive", "academic", "teacher"},
     "council_adopt": FOUNDER,
     "council_scope": {"nssec_deputy"},
     "council_attest": set(SEATS) - {"nssec_deputy"},
     "preview_lesson": {"teacher"},
     "quiz": {"teacher", "assessment"}, "attempt": {"assessment"}, "recommend": {"assessment", "teacher"},
     "specialist_review": set(supervision.SPECIALTIES.values()),
+    "submit_teacher_draft": {"teacher"},
     "lesson_plan": {"teacher"},
     "curriculum": FOUNDER,
     "enroll": FOUNDER, "revoke": FOUNDER, "authorize_brief": FOUNDER, "assign": MANAGEMENT,

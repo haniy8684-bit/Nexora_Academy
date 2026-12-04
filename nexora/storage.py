@@ -61,7 +61,7 @@ def state_digest(db):
     """Bind control and authorization records to the most recent audit event."""
     import hashlib
     stamp = hashlib.sha256()
-    tables = (
+    tables: tuple[tuple[str, str], ...] = (
         ("actors", "SELECT * FROM actors ORDER BY rowid"),
         ("briefs", "SELECT * FROM briefs ORDER BY rowid"),
         ("tasks", "SELECT * FROM tasks ORDER BY rowid"),

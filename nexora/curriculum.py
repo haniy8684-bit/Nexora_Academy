@@ -98,3 +98,15 @@ def authorize(engine, actor, catalog):
         catalog["objective"],
         "education",
     )
+
+
+def check_scope(db, actor_id, brief):
+    """Empty subject scope retains the historical all-subject assignment."""
+    from .engine import identity
+
+    scope = one(db, """SELECT a.subjects,a.first_grade,a.last_grade,b.subject,b.grade
+                       FROM actors a JOIN briefs b ON b.id=? WHERE a.id=?""", (brief, actor_id))
+    subjects = json.loads(scope["subjects"])
+    require(scope["first_grade"] <= scope["grade"] <= scope["last_grade"]
+            and (not subjects or identity(scope["subject"]) in subjects),
+            "Outside curriculum scope")

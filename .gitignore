@@ -66,6 +66,12 @@
 !/docs/PHASE_04_1_QA_AR.html
 !/docs/PHASE_04_1_CHECKPOINT.md
 
+!/nexora/ai_providers.py
+!/tests/test_phase05_ai.py
+!/deployment/audit_offline.py
+!/docs/PHASE_05_CHECKPOINT.md
+!/docs/PHASE_05_QA_REPORT_AR.html
+
 # Defense in depth. Keep these local even if later rules broaden the manifest.
 .env
 .env.*

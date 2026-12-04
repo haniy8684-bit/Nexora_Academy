@@ -1,9 +1,12 @@
 """Local teacher planning interface. The mock selects only authorized extracts."""
 
+from copy import deepcopy
 from typing import Protocol
 
+from . import curriculum
+from .ai_providers import AIProviderRouter, ControlledMockProvider, Selection
 from .curriculum import fields, integer, sequence
-from .policy import require
+from .policy import Denied, canonical, require
 
 
 class LessonProvider(Protocol):
@@ -11,8 +14,64 @@ class LessonProvider(Protocol):
 
 
 class MockTeacher:
+    def __init__(self, router=None):
+        require(
+            router is None or type(router) is AIProviderRouter,
+            "Bundled offline router required",
+        )
+        self.router = (
+            router
+            if router is not None
+            else AIProviderRouter((ControlledMockProvider(),))
+        )
+
+    def propose(self, catalog: dict, selections: dict) -> Selection:
+        return self.router.propose(catalog, selections)
+
     def select(self, catalog: dict, selections: dict) -> dict:
-        return selections
+        return self.propose(catalog, selections).indices
+
+    def status(self) -> dict:
+        return self.router.status()
+
+
+class MathematicsTeacher(MockTeacher):
+    """Local simulation for an authorized Jordanian grade 1–12 math objective."""
+
+    def propose(self, catalog: dict, selections: dict) -> Selection:
+        require(
+            isinstance(catalog, dict) and catalog.get("country") == "JO",
+            "Mathematics agent is limited to Jordan",
+        )
+        require(
+            isinstance(catalog.get("subject"), str)
+            and catalog["subject"].strip().casefold()
+            in {"رياضيات", "الرياضيات", "mathematics", "math"},
+            "Mathematics curriculum required",
+        )
+        integer(catalog.get("grade"), 1, 12)
+        return super().propose(catalog, selections)
+
+
+def legacy_label():
+    return {
+        "provider": "local-adapter",
+        "kind": "unverified",
+        "real_ai": False,
+        "fallback": False,
+    }
+
+
+def status(engine, actor):
+    provider = engine.lesson_provider
+    if type(provider) in (MockTeacher, MathematicsTeacher):
+        return provider.status()
+    return {
+        "real_ai_authorized": False,
+        "external_expenditure_enabled": False,
+        "providers": [legacy_label()],
+        "last": None,
+    }
 
 
 def plan(catalog, selections):
@@ -39,16 +98,43 @@ def plan(catalog, selections):
 
 
 def draft(engine, actor, task, selections):
-    from .curriculum import get
-
     t = engine.task(task)
     require(
         t["owner"] == actor["id"] and t["state"] == "running",
         "Active assigned teacher required",
     )
-    catalog = get(engine.db, t["brief"])
-    selected = engine.lesson_provider.select(catalog.copy(), selections)
+    catalog = curriculum.get(engine.db, t["brief"])
+    curriculum.check_scope(engine.db, actor["id"], t["brief"])
+    # Keep the authorized catalog separate from the copy handed to the adapter.
+    plan(catalog, selections)
+    args = deepcopy(catalog), deepcopy(selections)
+    provider = engine.lesson_provider
+    if type(provider) in (MockTeacher, MathematicsTeacher):
+        selected = provider.propose(*args)
+    else:
+        selected = Selection(provider.select(*args), legacy_label())
     return {
-        **plan(get(engine.db, t["brief"]), selected),
-        "provider": type(engine.lesson_provider).__name__,
+        **plan(catalog, selected.indices),
+        "selections": selected.indices,
+        "provider": type(provider).__name__,
+        "ai_output": selected.provenance,
+        "source": catalog["source"],
+        "source_kind": catalog["source_kind"],
+        "rights": catalog["rights"],
     }
+
+
+def submit_draft(engine, actor, task, selections, questions, scenes):
+    proposal = draft(engine, actor, task, selections)
+    try:
+        body = canonical(
+            {
+                "selections": proposal["selections"],
+                "questions": questions,
+                "scenes": scenes,
+            }
+        )
+    except ValueError as error:
+        raise Denied("Lesson must contain valid JSON values") from error
+    version = engine._submit(actor, task, body)
+    return {**version, "ai_output": proposal["ai_output"]}

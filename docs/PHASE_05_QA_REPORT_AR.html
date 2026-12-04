@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقرير التدقيق الهندسي للمرحلة 05.0 · أكاديمية Nexora</title>
+<style>
+:root{color:#182c32;background:#fff;font:17px/1.8 system-ui,sans-serif}
+body{max-width:70rem;margin:2.5rem auto;padding:0 1.25rem 3rem}
+h1,h2{color:#104f50;line-height:1.45}h2{border-top:1px solid #c7d7d4;padding-top:1.1rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{text-align:start;vertical-align:top;padding:.55rem;border-bottom:1px solid #c7d7d4}th{background:#edf5f2}
+code,pre{font: .9em/1.6 ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}code{overflow-wrap:anywhere}
+pre{white-space:pre;overflow:auto;text-align:left;background:#f4f6f5;padding:1rem}
+a{color:#07595a}summary{cursor:pointer;font-weight:600}details{margin:.5rem 0}.scroll{overflow:auto}p{max-width:65rem}
+</style>
+</head>
+<body><main>
+<h1>تدقيق المعلّم والمزوّد التعليمي · المرحلة 05.0</h1>
+<p>4 ديسمبر 2026 بتوقيت UTC · أجرى Codex مراجعة تنفيذ Copilot وأعدّ التصحيحات وتحقق منها. اجتازت الحزمة المحلية بوابات القبول الهندسي على Linux. ظلّ التنفيذ محلياً بمحاكاة معلنة، وتبقى صلاحية المادة للتدريس أو النشر خاضعة لمراجعاتها وقرار المؤسس.</p>
+<h2>نتائج الحزمة بعد استخراجين مستقلين</h2>
+<div class="scroll"><table><thead><tr><th>المفسّر</th><th>Pytest</th><th>Coverage.py مع الفروع</th><th>نتائج القرارات الحرجة</th><th>تبعيات فحصها pip-audit</th></tr></thead><tbody>
+<tr><td>CPython 3.13.8</td><td>112 ناجحاً و37 فرعياً</td><td>99.07%</td><td>378 من 378</td><td>43، دون تنبيه معروف في اللقطة</td></tr>
+<tr><td>CPython 3.14.2</td><td>112 ناجحاً و37 فرعياً</td><td>99.12%</td><td>402 من 402</td><td>45، دون تنبيه معروف في اللقطة</td></tr>
+</tbody></table></div>
+<p>شملت المجموعة 93 اختباراً سابقاً و19 اختباراً للمرحلة الخامسة. نفّذ Hypothesis ثلاث خصائص بمئة حالة ناجحة لكل خاصية في كل بيئة. شغّل مقياس القرارات المجموعة مجدداً تحت <code>unittest</code> مع تحويل التحذيرات إلى أخطاء ورصد 30 عملية لكل مفسّر. أبقى القياس المجالات الحرجة السابقة وأضاف وحدة المزوّد كاملة ومسارات إسناد المهمة واستعادتها وتقديمها. يتغير عدد النتائج مع تعليمات المفسّر. رُصدت منفصلة 4 من 10 نتائج لبروتوكول خروج مدير السياق، وفق تعريف القياس المعتمد منذ المرحلة السابقة.</p>
+<p>نجح Ruff على التطبيق والاختبارات وأدوات التسليم. فحص Mypy أجسام الدوال غير المشروحة أيضاً ونجح في ملفات التطبيق الـ22. اجتاز <code>pip check</code> الفحص. لم يسجل Bandit ملاحظة في التطبيق، ورصد ملاحظتين منخفضتين في مشغّل القياس القائم <code>deployment/measure_coverage.py</code>، هما B404 للاستيراد وB603 لاستدعاء المفسّر الحالي بوسائط ثابتة. لم يكشف نطاق التدقيق عيباً مفتوحاً معروفاً عالي الشدة أو حرجاً.</p>
+
+<h2>ما وُجد عند الاستئناف وما تغيّر</h2>
+<p>طابق رأس <code>phase-05-real-ai-teachers</code> إصدار 04.1 عند <code>e2f4834d83a5b4f7ce6a564344717512cea7ec4c</code>. قورنت شجرة العمل بالتثبيت، وقُرئت نقاط الاستئناف وتقارير الجودة للمرحلتين 04 و04.1 والدستور ودليل المحرك. أظهر Git ثلاثة ملفات متتبعة معدّلة هي <code>engine.py</code> و<code>teacher.py</code> و<code>critical_branches.py</code>. كشف فحص الملفات المتجاهلة ملفين إضافيين للمرحلة. تُنسب المسودة إلى Copilot وفق وصف المؤسس، ولا يسجّل Git مؤلفاً لتلك التعديلات غير المحفوظة.</p>
+<p>نجحت اختبارات Copilot الثمانية في الشجرة الأولية خلال 2.71 ثانية بذروة 48,860 KiB للعملية الفرعية. كشف الفحص المستقل أن هذا النجاح تضمّن قبول ادعاء توليد حقيقي من مزوّد اختبار يعيد اختياراته فقط. وسجّل Ruff خطأ ترتيب استيراد في <code>teacher.py</code>. الجدول سجل التصحيح الذي نفّذه Codex بتاريخ التقرير، مع الدليل الذي أُغلق به كل بند.</p>
+<div class="scroll"><table><thead><tr><th>الموضع والخلل</th><th>التصحيح</th><th>التحقق</th></tr></thead><tbody>
+<tr><td>قابلية التسليم. تجاهلت القاعدة العامة في <code>.gitignore</code> الملفين <code>nexora/ai_providers.py</code> و<code>tests/test_phase05_ai.py</code>. وأغفلتهما قائمة بناء ZIP رغم استيراد المعلّم للوحدة.</td><td>إدراج المسارات المحددة في قائمتي Git والبناء، وتعيين اسم حزمة خاص بالمرحلة 05. أعيد ترتيب الاستيرادات.</td><td>ظهر الملفان في شجرة Git، وشغّل كل استخراج الاختبارات واستورد التطبيق وأعاد بناء الحزمة المطابقة. نجح Ruff.</td></tr>
+<tr><td>الثقة في المزوّد. استدعى الموجّه <code>availability()</code> قبل التحقق من الإذن وأثناء عرض الحالة. كانت حقول النوع والكلفة صادرة عن المحوّل نفسه. وكان علم منطقي في المُنشئ يسمح بتصنيف المخرجات كذكاء اصطناعي حقيقي.</td><td>تتحكم قائمة محلية في المحوّل المؤهل للتنفيذ. لا يستدعي الموجّه أي محوّل مجهول حتى لاستقصاء حالته. يرفض طلب التفعيل صراحة. تُنشئ الشيفرة المحلية وسم المحاكاة.</td><td>اختُبرت محوّلات اصطناعية تدّعي المجانية والكلفة والتوافر، ومحوّل يفشل إن استُدعي. صُحّح التوقع المخالف في اختبار Copilot ليطلب الرفض حتى عند تمرير العلم. اختُبر فشل المزوّد المسموح وإرجاع نوع خاطئ كلٌّ على حدة.</td></tr>
+<tr><td>نسبة المخرجات. كانت الحالة الأولية تدّعي حصول تراجع قبل أي طلب، وتقرأ المسودة متغير «آخر نتيجة» في خطوة مستقلة. وكان بإمكان محوّل قديم إملاء حقول الحالة. الحصة تعدّ المحاولات دون تزامن.</td><td>الحالة الأولية فارغة. يعود الاقتراح باختياراته ووسم مصدره معاً. يحتفظ كل سياق بحالته ويجري حجز الحصة تحت قفل. يُوسم المحوّل القديم محلياً دون استدعاء دالة حالته.</td><td>اختُبر تثبيت وسم كل نتيجة، ونفاد الحصة، والفشل المتوقع والاستثناء غير المتوقع، و16 طلباً من أربع خيوط بميزانية ثلاث محاولات. اختُبر محوّل قديم يحاول تعديل نص المقتطف.</td></tr>
+<tr><td>استعلام الحالة. نفّذ <code>Engine.ai_status()</code> المصادقة مباشرة خارج مسار التحقق من سلامة القاعدة والإيقاف الطارئ وسجل قرارات التنفيذ.</td><td>يمر مدخلا Python وCLI الآن عبر <code>perform</code> وصلاحياته ومعاملته نفسها. يقتصر الرد على بيانات الحالة المسموح بها.</td><td>اختُبرت بيانات اعتماد غير صحيحة وحساب بدور مرفوض وإيقاف طارئ ومحوّل ذو دالة حالة غير موثوقة. اجتاز سجل الأحداث فحص السلامة.</td></tr>
+<tr><td>حدود المعلّم. أعلنت المسودة تخصص الرياضيات للصفوف 1–12 من دون فحص الصف في عقد المعلّم المباشر. سمح المحرك السابق بتكليف معلّم أو بديل خارج نطاق المواد أو الصفوف المدوّن في حسابه.</td><td>فُحص البلد والمادة والصف للمعلّم المتخصص. أُضيف فحص نطاق التكليف والتعويض والتأليف وقراءة التقويم وتفحّص النسخة التعليمية للمعلم والخبير.</td><td>رفضت الاختبارات الصف 13 والقيمة المنطقية والبلد والمادة المخالفين، وتكليف البديل غير المؤهل وقراءة معلم من مادة أخرى. استمر قبول الحساب التاريخي ذي نطاق المواد الفارغ ضمن صفوفه.</td></tr>
+<tr><td>الانتقال من الاقتراح إلى المراجعة. كانت المسودة تعرض خطة ثم يقدّم اختبار Copilot ملف اختيارات أُنشئ يدوياً. غاب الربط بين اقتراح المزوّد والنسخة التي يراجعها المشرف.</td><td>يولّد <code>submit_teacher_draft</code> اقتراح العملية ثم يمرر اختياراته وأسئلته ومشاهده إلى مترجم الدرس ومسار التقديم الأصلي. يربط حدث واحد الوسم ببصمة النسخة ورقمها ومؤلفها ضمن المعاملة.</td><td>حُفظ اختيار عدّله محوّل محلي وتطابق مع ما رآه المراجع. رُفضت مدخلات غير صالحة دون ترك نسخة جزئية. اختُبرت دورة المراجعة والتقويم الكاملة، ونجح تقديم مسودة من CLI.</td></tr>
+<tr><td>تقليل البيانات. سجّل الموزّع القائم حقول المدخلات والمخرجات التعليمية، ومنها الإجابات الفردية والخانة الاصطناعية والتغذية الراجعة. زادت حالة المزوّد الجديدة مساحة البيانات المحتمل تسجيلها.</td><td>حُددت حقول الحدث بحسب عملية التعليم. يحتفظ جدول التقويم بالقدر اللازم لتثبيت الدرجة ومنع تكرار المحاولة. تُفحص الاختيارات قبل تسليمها للمحوّل وبعد إعادتها.</td><td>رفض الاختبار حقلاً تعليمياً إضافياً قبل استدعاء المحوّل. فُحصت أحداث المحاولة والتوصية فعلياً للتأكد من غياب الإجابات والخانة والتغذية الراجعة. ظل استرجاع درجات المحاولة ومنع التكرار عاملين.</td></tr>
+<tr><td>التحقق الهندسي الإضافي. كشف توسيع Mypy إلى أجسام الدوال السابقة تعارضاً في استدلال نوع قائمة جداول البصمة وإعادة استخدام اسم دفق لكتابة ملف ثنائي ثم نصّي.</td><td>صُرّح بطول متغيّر لصف جداول البصمة وفُصل اسم دفق بيان النسخة الاحتياطية. بقي تنسيق التخزين متوافقاً.</td><td>اجتاز المفسّران <code>mypy --check-untyped-defs nexora</code>، واختبارات البصمة والنسخ والاسترجاع وتجربة القراءة المتبادلة مع 04.1.</td></tr>
+</tbody></table></div>
+
+<h2>المنهج والإشراف والتقويم</h2>
+<p>تبدأ الخطة بهدف وصف محددين في كتالوج أذن به المؤسس. تُحلّ الاختيارات محلياً إلى مقتطفات وصفحات، وتبقى حقول المصدر والحقوق وسمته الاصطناعية ظاهرة. اقتصر الاختبار على نصوص عربية اصطناعية. المسار العام يدعم المواد المصرح بها، ويقيّد مُحوّل الرياضيات الاختياري البلد والمادة والصف. يفحص المترجم حدود المؤشرات والبدائل والمبررات والمشاهد، ويحتفظ المراجع بالبصمة المطابقة للنص.</p>
+<p>أثبتت التجربة أن المعلّم لا يستطيع اعتماد مسودته، وأن المخرجات تنتظر مراجعات المجالات الأربعة والتوقيعات التخصصية الثلاثة وقرار المؤسس على النسخة. رُفض طلب اختبار قبل الاعتماد. وبعد اكتمال التوقيعات الاصطناعية أعاد الاختبار الأسئلة من النسخة المعتمدة دون مفتاح الإجابة، وحُسبت محاولة واحدة وتوصية الهدف. بقيت اختبارات التصحيح ورفض التوقيع القديم وإيقاف العمل عند ملاحظة حرجة ضمن المجموعة.</p>
+<h2>سلامة البيئة والحزمة</h2>
+<p>استُخدمت إصدارات الأدوات المثبتة في <code>deployment/requirements-qa.txt</code>، وجُهزت بيئة 3.13 من عجلات مخزّنة محلياً. استُخدمت استجابات PyPI المؤرخة بين 08:29:42 و08:37:08 UTC يوم 4 ديسمبر 2026. أعاد الناقل المحلي في <code>deployment/audit_offline.py</code> بيانات الاستجابة المخزّنة بعد التحقق من اسم الحزمة وإصدارها وحقل التنبيهات. أجرى pip-audit الأصلي جمع التبعيات ومطابقة التنبيهات بخيارَي <code>--local --strict</code>. طابقت قائمة النتائج كل الحزم المثبتة في كل بيئة. وأُعيد الفحص بمخبأ فارغ فتحقّق الفشل عند أول سجل مفقود. تعكس النتيجة التنبيهات المتاحة حتى وقت اللقطة.</p>
+<p>تحققت البصمات المحلية للإصدارات 03.3 و04 و04.1. أُنشئت قاعدة من حزمة 04.1 المحفوظة مع مهمة ونسخة فعلية ببيانات اصطناعية. قرأتها 05 ببصمتها الأصلية، ثم قدمت فيها نسخة جديدة. فتح 04.1 القاعدة مجدداً وتحقق من سجلها وقرأ بصمة النسخة الجديدة. نُفذت التجربة على المفسّرين وبقي <code>user_version=2</code>. طابق <code>AGENTS.md</code> وملفات الاختبارات التاريخية الستة وتقارير 04 و04.1 بايتات التثبيت. بقي فهرس Git المرحلي فارغاً.</p>
+<p>شمل فحص الأرشيف مطابقة 52 ملف حمولة وبصمة كل ملف مع المصدر وقائمة السماح، وفحص CRC والتكرار والفهرس الداخلي. أعادت عمليتا البناء المستقلتان إنتاج الأرشيف نفسه. لم يكشف فحص الملفات النصية والتواقيع المعروفة للمفاتيح عن قاعدة طلاب أو مفتاح خاص أو رمز مطابق للأنماط المفحوصة. خلت خلايا الدفتر من المخرجات والمرفقات. بلغ حجم ZIP ‏151,617 بايت. بلغ أعلى استهلاك مسجل لعملية فرعية في سلسلة التحقق 266,220 KiB في 3.13 و273,040 KiB في 3.14. هذه قياسات اختبار محلي وليست تجربة حمل مدرسي.</p>
+<p>بصمة الأرشيف <code>8e6dd54add7e38094c81263e6307ad6823a969634375132d97adccd1145febb7</code>. ملفات التسليم هي <a href="../deployment/Nexora_Engine_Phase05.zip">الحزمة</a> و<a href="../deployment/Nexora_Engine_Phase05.zip.sha256">ملف البصمة</a> و<a href="PHASE_05_CHECKPOINT.md">نقطة الاستئناف وأوامر إعادة التشغيل</a>.</p>
+<h2>ما بقي معلقاً</h2>
+<p>اختُبر Linux مع محاكاة محلية لدفتر Colab. ما زال Windows الأصلي وColab الفعلي خارج تحقق هذه النسخة. لم يُشغّل نموذج أو حساب مدفوع، ولم تُنقل بيانات للخارج أو يُفعّل الإنتاج. محوّلات Python التي يضيفها مضيف موثوق تشارك صلاحيات عمليته، وحصة المحاكاة في الذاكرة تخص عمر الموجّه. لاختبار مزوّد حي يلزم نطاق إذن منفصل يشمل الوجهة والبيانات والتكلفة.</p>
+<p>الفحوص البنيوية لا تحسم صحة معلومة أو حق نشر مقتطف أو صلاحية سؤال لقياس هدف فعلي. تتطلب المواد الرسمية تحققاً من المصدر والحقوق ومراجعات علمية وتربوية ولغوية مستقلة. سياسة الإتقان وفائدة التغذية الراجعة تحتاجان تقويماً تربوياً على مادة معتمدة. تبقى موافقة المؤسس على الحفظ في Git وعلى أي نشر أو تشغيل إنتاجي معلّقة.</p>
+<h2>مخرجات التحقق من الأرشيف</h2>
+<details><summary>CPython 3.13.8</summary><pre>All checks passed!
+
+Success: no issues found in 22 source files
+
+No broken requirements found.
+
+Bandit application findings: 0
+
+Bandit deployment/measure_coverage.py:5 B404 LOW
+
+Bandit deployment/measure_coverage.py:64 B603 LOW
+
+........................................................................................................... [ 95%]
+.....                                                                    [100%]
+============================ Hypothesis Statistics =============================
+tests/test_hardening.py::ScreeningTest::test_security_requires_integer_zero_transfers:
+
+  - during generate phase (0.20 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which &lt; 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_hardening.py::ScreeningTest::test_sources_require_nonempty_list_of_nonblank_text:
+
+  - during generate phase (0.29 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 13 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_phase05_ai.py::Phase05AIProviderTest::test_provenance_matches_each_selection:
+
+  - during generate phase (0.24 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which &lt; 1ms in data generation
+    - 100 passing, 0 failing, and 10 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+112 passed, 37 subtests passed in 25.01s
+
+Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+nexora/__init__.py                1      0      0      0 100.00%
+nexora/__main__.py              112      0     40      0 100.00%
+nexora/adaptive.py               31      0      6      0 100.00%
+nexora/ai_providers.py           60      0      2      0 100.00%
+nexora/assessment.py             33      0      6      0 100.00%
+nexora/backup.py                100      0      8      0 100.00%
+nexora/cinema.py                 15      0      2      0 100.00%
+nexora/cloud.py                 175      1     26      0  99.50%   34
+nexora/council.py                73      0     20      0 100.00%
+nexora/council_dashboard.py      57      0     20      0 100.00%
+nexora/council_roles.py          19      0      0      0 100.00%
+nexora/curriculum.py             50      0     12      0 100.00%
+nexora/dashboard.py              27      0      0      0 100.00%
+nexora/education_quality.py      22      0      0      0 100.00%
+nexora/engine.py                306      0     56      0 100.00%
+nexora/policy.py                 23      0      2      0 100.00%
+nexora/quality.py                32      0     14      0 100.00%
+nexora/runtime.py                51     10     28      3  81.01%   14-&gt;16, 34-35, 49-59
+nexora/security.py               84      0     12      0 100.00%
+nexora/storage.py                81      0     16      0 100.00%
+nexora/supervision.py            29      0      6      0 100.00%
+nexora/teacher.py                59      0      6      0 100.00%
+--------------------------------------------------------------------------
+TOTAL                          1440     11    282      3  99.07%
+
+{
+  &quot;covered&quot;: 1826,
+  &quot;critical_observed&quot;: 378,
+  &quot;critical_total&quot;: 378,
+  &quot;executable&quot;: 1838,
+  &quot;missing_branches&quot;: [],
+  &quot;missing_with_exit&quot;: [
+    &quot;with-exit/ai_providers.py:QuotaManager.reserve:50:268:target&quot;,
+    &quot;with-exit/ai_providers.py:QuotaManager.used:56:114:next&quot;,
+    &quot;with-exit/ai_providers.py:QuotaManager.used:56:114:target&quot;,
+    &quot;with-exit/engine.py:Engine.perform:122:1316:target&quot;,
+    &quot;with-exit/security.py:change:53:1126:target&quot;,
+    &quot;with-exit/security.py:session:115:500:target&quot;
+  ],
+  &quot;modules&quot;: {
+    &quot;__init__.py&quot;: [
+      1,
+      1
+    ],
+    &quot;__main__.py&quot;: [
+      117,
+      117
+    ],
+    &quot;adaptive.py&quot;: [
+      49,
+      49
+    ],
+    &quot;ai_providers.py&quot;: [
+      76,
+      76
+    ],
+    &quot;assessment.py&quot;: [
+      50,
+      50
+    ],
+    &quot;backup.py&quot;: [
+      110,
+      110
+    ],
+    &quot;cinema.py&quot;: [
+      31,
+      31
+    ],
+    &quot;cloud.py&quot;: [
+      187,
+      187
+    ],
+    &quot;council.py&quot;: [
+      80,
+      80
+    ],
+    &quot;council_dashboard.py&quot;: [
+      64,
+      64
+    ],
+    &quot;council_roles.py&quot;: [
+      106,
+      106
+    ],
+    &quot;curriculum.py&quot;: [
+      75,
+      75
+    ],
+    &quot;dashboard.py&quot;: [
+      36,
+      36
+    ],
+    &quot;education_quality.py&quot;: [
+      36,
+      36
+    ],
+    &quot;engine.py&quot;: [
+      358,
+      358
+    ],
+    &quot;policy.py&quot;: [
+      42,
+      42
+    ],
+    &quot;quality.py&quot;: [
+      37,
+      37
+    ],
+    &quot;runtime.py&quot;: [
+      42,
+      54
+    ],
+    &quot;security.py&quot;: [
+      92,
+      92
+    ],
+    &quot;storage.py&quot;: [
+      82,
+      82
+    ],
+    &quot;supervision.py&quot;: [
+      54,
+      54
+    ],
+    &quot;teacher.py&quot;: [
+      101,
+      101
+    ]
+  },
+  &quot;processes&quot;: 30,
+  &quot;with_exit_observed&quot;: 4,
+  &quot;with_exit_total&quot;: 10
+}
+
+WARNING: The directory &#x27;/home/codespace/.cache/pip&#x27; or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo&#x27;s -H flag.
+No known vulnerabilities found
+Cached HTTP response dates: [&#x27;Fri, 04 Dec 2026 08:29:42 GMT&#x27;, &#x27;Fri, 04 Dec 2026 08:37:07 GMT&#x27;, &#x27;Fri, 04 Dec 2026 08:37:08 GMT&#x27;]
+
+{&quot;dependencies&quot;: [{&quot;name&quot;: &quot;ast-serialize&quot;, &quot;version&quot;: &quot;0.13.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;bandit&quot;, &quot;version&quot;: &quot;1.9.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;boolean-py&quot;, &quot;version&quot;: &quot;5.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;cachecontrol&quot;, &quot;version&quot;: &quot;0.15.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;certifi&quot;, &quot;version&quot;: &quot;2026.11.20&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;charset-normalizer&quot;, &quot;version&quot;: &quot;3.5.3&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;coverage&quot;, &quot;version&quot;: &quot;7.18.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;cyclonedx-python-lib&quot;, &quot;version&quot;: &quot;11.14.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;defusedxml&quot;, &quot;version&quot;: &quot;0.7.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;filelock&quot;, &quot;version&quot;: &quot;4.3.2&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;hypothesis&quot;, &quot;version&quot;: &quot;6.170.27&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;idna&quot;, &quot;version&quot;: &quot;3.21&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;iniconfig&quot;, &quot;version&quot;: &quot;2.3.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;librt&quot;, &quot;version&quot;: &quot;0.17.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;license-expression&quot;, &quot;version&quot;: &quot;30.4.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;markdown-it-py&quot;, &quot;version&quot;: &quot;4.3.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mdurl&quot;, &quot;version&quot;: &quot;0.1.2&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;msgpack&quot;, &quot;version&quot;: &quot;1.2.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mypy&quot;, &quot;version&quot;: &quot;2.4.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mypy-extensions&quot;, &quot;version&quot;: &quot;1.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;packageurl-python&quot;, &quot;version&quot;: &quot;0.17.6&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;packaging&quot;, &quot;version&quot;: &quot;26.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pathspec&quot;, &quot;version&quot;: &quot;1.1.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip&quot;, &quot;version&quot;: &quot;26.3&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip-api&quot;, &quot;version&quot;: &quot;0.0.35&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip-audit&quot;, &quot;version&quot;: &quot;2.10.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip-requirements-parser&quot;, &quot;version&quot;: &quot;32.0.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;platformdirs&quot;, &quot;version&quot;: &quot;4.14.9&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pluggy&quot;, &quot;version&quot;: &quot;1.7.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;py-serializable&quot;, &quot;version&quot;: &quot;2.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pygments&quot;, &quot;version&quot;: &quot;2.21.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pyparsing&quot;, &quot;version&quot;: &quot;3.3.3&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pytest&quot;, &quot;version&quot;: &quot;9.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pyyaml&quot;, &quot;version&quot;: &quot;6.0.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;requests&quot;, &quot;version&quot;: &quot;2.34.2&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;rich&quot;, &quot;version&quot;: &quot;15.0.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;ruff&quot;, &quot;version&quot;: &quot;0.17.6&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;sortedcontainers&quot;, &quot;version&quot;: &quot;2.4.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;stevedore&quot;, &quot;version&quot;: &quot;5.10.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;tomli&quot;, &quot;version&quot;: &quot;2.5.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;tomli-w&quot;, &quot;version&quot;: &quot;1.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;typing-extensions&quot;, &quot;version&quot;: &quot;4.16.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;urllib3&quot;, &quot;version&quot;: &quot;2.8.0&quot;, &quot;vulns&quot;: []}], &quot;fixes&quot;: []}
+
+Rebuilt ZIP SHA-256: 8e6dd54add7e38094c81263e6307ad6823a969634375132d97adccd1145febb7</pre></details>
+<details><summary>CPython 3.14.2</summary><pre>All checks passed!
+
+Success: no issues found in 22 source files
+
+No broken requirements found.
+
+Bandit application findings: 0
+
+Bandit deployment/measure_coverage.py:5 B404 LOW
+
+Bandit deployment/measure_coverage.py:64 B603 LOW
+
+........................................................................................................... [ 95%]
+.....                                                                    [100%]
+============================ Hypothesis Statistics =============================
+tests/test_hardening.py::ScreeningTest::test_security_requires_integer_zero_transfers:
+
+  - during generate phase (0.15 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_hardening.py::ScreeningTest::test_sources_require_nonempty_list_of_nonblank_text:
+
+  - during generate phase (0.18 seconds):
+    - Typical runtimes: ~ 0-3 ms, of which ~ 0-2 ms in data generation
+    - 100 passing, 0 failing, and 6 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+tests/test_phase05_ai.py::Phase05AIProviderTest::test_provenance_matches_each_selection:
+
+  - during generate phase (0.12 seconds):
+    - Typical runtimes: &lt; 1ms, of which &lt; 1ms in data generation
+    - 100 passing, 0 failing, and 9 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+112 passed, 37 subtests passed in 21.54s
+
+Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+nexora/__init__.py                1      0      0      0 100.00%
+nexora/__main__.py              112      0     40      0 100.00%
+nexora/adaptive.py               31      0      6      0 100.00%
+nexora/ai_providers.py           56      0      2      0 100.00%
+nexora/assessment.py             33      0      6      0 100.00%
+nexora/backup.py                100      0      8      0 100.00%
+nexora/cinema.py                 15      0      2      0 100.00%
+nexora/cloud.py                 175      0     26      0 100.00%
+nexora/council.py                73      0     20      0 100.00%
+nexora/council_dashboard.py      57      0     20      0 100.00%
+nexora/council_roles.py          13      0      0      0 100.00%
+nexora/curriculum.py             50      0     12      0 100.00%
+nexora/dashboard.py              27      0      0      0 100.00%
+nexora/education_quality.py      22      0      0      0 100.00%
+nexora/engine.py                306      0     56      0 100.00%
+nexora/policy.py                 23      0      2      0 100.00%
+nexora/quality.py                32      0     14      0 100.00%
+nexora/runtime.py                51     10     28      3  81.01%   14-&gt;16, 34-35, 49-59
+nexora/security.py               84      0     12      0 100.00%
+nexora/storage.py                81      0     16      0 100.00%
+nexora/supervision.py            29      0      6      0 100.00%
+nexora/teacher.py                59      0      6      0 100.00%
+--------------------------------------------------------------------------
+TOTAL                          1430     10    282      3  99.12%
+
+{
+  &quot;covered&quot;: 1825,
+  &quot;critical_observed&quot;: 402,
+  &quot;critical_total&quot;: 402,
+  &quot;executable&quot;: 1837,
+  &quot;missing_branches&quot;: [],
+  &quot;missing_with_exit&quot;: [
+    &quot;with-exit/ai_providers.py:QuotaManager.reserve:50:296:target&quot;,
+    &quot;with-exit/ai_providers.py:QuotaManager.used:56:132:next&quot;,
+    &quot;with-exit/ai_providers.py:QuotaManager.used:56:132:target&quot;,
+    &quot;with-exit/engine.py:Engine.perform:122:1422:target&quot;,
+    &quot;with-exit/security.py:change:53:1198:target&quot;,
+    &quot;with-exit/security.py:session:115:538:target&quot;
+  ],
+  &quot;modules&quot;: {
+    &quot;__init__.py&quot;: [
+      1,
+      1
+    ],
+    &quot;__main__.py&quot;: [
+      117,
+      117
+    ],
+    &quot;adaptive.py&quot;: [
+      49,
+      49
+    ],
+    &quot;ai_providers.py&quot;: [
+      76,
+      76
+    ],
+    &quot;assessment.py&quot;: [
+      50,
+      50
+    ],
+    &quot;backup.py&quot;: [
+      110,
+      110
+    ],
+    &quot;cinema.py&quot;: [
+      31,
+      31
+    ],
+    &quot;cloud.py&quot;: [
+      187,
+      187
+    ],
+    &quot;council.py&quot;: [
+      80,
+      80
+    ],
+    &quot;council_dashboard.py&quot;: [
+      64,
+      64
+    ],
+    &quot;council_roles.py&quot;: [
+      106,
+      106
+    ],
+    &quot;curriculum.py&quot;: [
+      75,
+      75
+    ],
+    &quot;dashboard.py&quot;: [
+      36,
+      36
+    ],
+    &quot;education_quality.py&quot;: [
+      36,
+      36
+    ],
+    &quot;engine.py&quot;: [
+      357,
+      357
+    ],
+    &quot;policy.py&quot;: [
+      42,
+      42
+    ],
+    &quot;quality.py&quot;: [
+      37,
+      37
+    ],
+    &quot;runtime.py&quot;: [
+      42,
+      54
+    ],
+    &quot;security.py&quot;: [
+      92,
+      92
+    ],
+    &quot;storage.py&quot;: [
+      82,
+      82
+    ],
+    &quot;supervision.py&quot;: [
+      54,
+      54
+    ],
+    &quot;teacher.py&quot;: [
+      101,
+      101
+    ]
+  },
+  &quot;processes&quot;: 30,
+  &quot;with_exit_observed&quot;: 4,
+  &quot;with_exit_total&quot;: 10
+}
+
+WARNING: The directory &#x27;/home/codespace/.cache/pip&#x27; or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo&#x27;s -H flag.
+No known vulnerabilities found
+Cached HTTP response dates: [&#x27;Fri, 04 Dec 2026 08:29:45 GMT&#x27;, &#x27;Fri, 04 Dec 2026 08:29:46 GMT&#x27;, &#x27;Fri, 04 Dec 2026 08:37:07 GMT&#x27;, &#x27;Fri, 04 Dec 2026 08:37:08 GMT&#x27;]
+
+{&quot;dependencies&quot;: [{&quot;name&quot;: &quot;ast-serialize&quot;, &quot;version&quot;: &quot;0.13.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;bandit&quot;, &quot;version&quot;: &quot;1.9.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;boolean-py&quot;, &quot;version&quot;: &quot;5.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;cachecontrol&quot;, &quot;version&quot;: &quot;0.15.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;certifi&quot;, &quot;version&quot;: &quot;2026.11.20&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;charset-normalizer&quot;, &quot;version&quot;: &quot;3.5.3&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;coverage&quot;, &quot;version&quot;: &quot;7.18.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;cyclonedx-python-lib&quot;, &quot;version&quot;: &quot;11.14.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;defusedxml&quot;, &quot;version&quot;: &quot;0.7.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;filelock&quot;, &quot;version&quot;: &quot;4.3.2&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;hypothesis&quot;, &quot;version&quot;: &quot;6.170.27&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;idna&quot;, &quot;version&quot;: &quot;3.20&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;iniconfig&quot;, &quot;version&quot;: &quot;2.3.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;librt&quot;, &quot;version&quot;: &quot;0.17.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;license-expression&quot;, &quot;version&quot;: &quot;30.4.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;markdown-it-py&quot;, &quot;version&quot;: &quot;4.3.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mdurl&quot;, &quot;version&quot;: &quot;0.1.2&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mpmath&quot;, &quot;version&quot;: &quot;1.3.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;msgpack&quot;, &quot;version&quot;: &quot;1.2.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mypy&quot;, &quot;version&quot;: &quot;2.4.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;mypy-extensions&quot;, &quot;version&quot;: &quot;1.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;packageurl-python&quot;, &quot;version&quot;: &quot;0.17.6&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;packaging&quot;, &quot;version&quot;: &quot;26.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pathspec&quot;, &quot;version&quot;: &quot;1.1.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip&quot;, &quot;version&quot;: &quot;26.3&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip-api&quot;, &quot;version&quot;: &quot;0.0.35&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip-audit&quot;, &quot;version&quot;: &quot;2.10.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pip-requirements-parser&quot;, &quot;version&quot;: &quot;32.0.1&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;platformdirs&quot;, &quot;version&quot;: &quot;4.14.9&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pluggy&quot;, &quot;version&quot;: &quot;1.7.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;py-serializable&quot;, &quot;version&quot;: &quot;2.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pygments&quot;, &quot;version&quot;: &quot;2.21.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pyparsing&quot;, &quot;version&quot;: &quot;3.3.3&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pytest&quot;, &quot;version&quot;: &quot;9.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;pyyaml&quot;, &quot;version&quot;: &quot;6.0.4&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;requests&quot;, &quot;version&quot;: &quot;2.34.2&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;rich&quot;, &quot;version&quot;: &quot;15.0.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;ruff&quot;, &quot;version&quot;: &quot;0.17.6&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;sortedcontainers&quot;, &quot;version&quot;: &quot;2.4.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;stevedore&quot;, &quot;version&quot;: &quot;5.10.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;sympy&quot;, &quot;version&quot;: &quot;1.14.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;tomli&quot;, &quot;version&quot;: &quot;2.5.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;tomli-w&quot;, &quot;version&quot;: &quot;1.2.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;typing-extensions&quot;, &quot;version&quot;: &quot;4.16.0&quot;, &quot;vulns&quot;: []}, {&quot;name&quot;: &quot;urllib3&quot;, &quot;version&quot;: &quot;2.8.0&quot;, &quot;vulns&quot;: []}], &quot;fixes&quot;: []}
+
+Rebuilt ZIP SHA-256: 8e6dd54add7e38094c81263e6307ad6823a969634375132d97adccd1145febb7</pre></details>
+</main></body></html>

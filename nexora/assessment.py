@@ -2,7 +2,7 @@
 
 import json
 
-from .curriculum import fields, integer, sequence
+from .curriculum import check_scope, fields, integer, sequence
 from .policy import require
 from .storage import one
 
@@ -47,7 +47,9 @@ def approved(engine, task):
 
 
 def quiz(engine, actor, task):
-    _, questions = approved(engine, task)
+    t, questions = approved(engine, task)
+    if actor["role"] == "teacher":
+        check_scope(engine.db, actor["id"], t["brief"])
     return {
         "questions": [
             {k: q[k] for k in ("prompt", "choices", "difficulty", "objective")}

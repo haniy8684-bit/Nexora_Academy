@@ -45,4 +45,5 @@ def preview(engine, actor, task, body):
         t["owner"] == actor["id"] and t["state"] == "running",
         "Active assigned teacher required",
     )
+    curriculum.check_scope(engine.db, actor["id"], t["brief"])
     return compile_lesson(engine.db, t["brief"], body)

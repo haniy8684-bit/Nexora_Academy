@@ -8,6 +8,7 @@ import sys
 from types import CodeType
 
 SCOPE = {
+    "ai_providers.py": "*",
     "curriculum.py": "*",
     "teacher.py": "*",
     "supervision.py": "*",
@@ -18,7 +19,7 @@ SCOPE = {
 
     "council.py": "*",
     "council_dashboard.py": "*",
-    "engine.py": {"Engine.perform", "Engine._authenticate", "Engine._current", "Engine._review",
+    "engine.py": {"Engine._assign", "Engine._recover", "Engine._submit", "Engine.perform", "Engine._authenticate", "Engine._current", "Engine._review",
                   "Engine._screen", "Engine._record_review", "Engine._decide", "Engine._stop",
                   "Engine._clear_stop", "Engine._restart", "Engine.inspect"},
     "security.py": {"owner", "change", "session"},
