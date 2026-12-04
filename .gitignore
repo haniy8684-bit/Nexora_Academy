@@ -13,10 +13,13 @@
 !/README.md
 !/colab/Nexora_Bootstrap.ipynb
 !/deployment/build_package.py
+!/deployment/coverage.ini
 !/deployment/critical_branches.py
 !/deployment/measure_coverage.py
 !/docs/NSSEC_ARCHITECTURE_AR.html
 !/docs/NSSEC_AUTHORITY_MATRIX_AR.html
+!/docs/PHASE_03_3_CHECKPOINT.md
+!/docs/PHASE_03_3_QA_REPORT_AR.html
 !/docs/PHASE_03_AR.md
 !/docs/SECURITY_RECOVERY_AR.md
 !/docs/governance/AUTHORITY_MATRIX.md
@@ -41,6 +44,7 @@
 !/nexora/runtime.py
 !/nexora/security.py
 !/nexora/storage.py
+!/tests/test_hardening.py
 !/tests/test_core.py
 !/tests/test_council.py
 !/tests/test_delivery.py

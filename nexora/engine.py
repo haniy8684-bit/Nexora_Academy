@@ -1,18 +1,28 @@
 """Authenticated, transaction-scoped offline orchestrator for synthetic work."""
+import json
 import os
+import sqlite3
 import tempfile
 import time
-from pathlib import Path
-import sqlite3
-import json
 import unicodedata
 import uuid
+from pathlib import Path
 
-from .policy import CHECKS, ELIGIBLE, GATES, ROLES, Denied, canonical, digest, note, require
-from .runtime import local_root, resources
-from .quality import screen
 from . import council, security
 from .council_roles import SEATS
+from .policy import (
+    CHECKS,
+    ELIGIBLE,
+    GATES,
+    ROLES,
+    Denied,
+    canonical,
+    digest,
+    note,
+    require,
+)
+from .quality import screen
+from .runtime import local_root, resources
 from .storage import SCHEMA, connect, event, one, receipt, transaction, verify
 
 

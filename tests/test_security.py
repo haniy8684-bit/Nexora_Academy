@@ -1,7 +1,7 @@
 import json
-import secrets
 import os
 import pickle
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -87,9 +87,11 @@ class LifecycleTest(unittest.TestCase):
     def test_session_deadline(self):
         with patch("time.time", return_value=1000):
             handle = security.session(self.db, self.token, ttl=5)
-        with patch("time.time", return_value=1005):
-            with self.assertRaisesRegex(Denied, "expired"):
-                self.engine.perform(handle, "stop", reason="synthetic")
+        with (
+            patch("time.time", return_value=1005),
+            self.assertRaisesRegex(Denied, "expired"),
+        ):
+            self.engine.perform(handle, "stop", reason="synthetic")
         self.assertTrue(handle._bearer not in str(handle) + repr(handle))
 
     def test_recovery_authorization_reuse_and_audit(self):
@@ -174,6 +176,14 @@ class LifecycleTest(unittest.TestCase):
             verify(migrated.db)
         self.assertEqual(file_sha(file), pin)
 
+    def test_opening_legacy_database_requires_migration(self):
+        legacy = self.base / "legacy"
+        legacy.mkdir()
+        with closing(connect(legacy / "core.sqlite3")) as db:
+            db.executescript(SCHEMA)
+        with self.assertRaisesRegex(Denied, "authenticated migration"):
+            Engine(legacy)
+
     def test_profile_resumes_across_expired_runtimes(self):
         start = self.vault.establish(self.token, authorized=True)
         out = self.vault.perform(self.token, start, self.token, "authorize_brief", subject="fixture", grade=4,
@@ -187,6 +197,18 @@ class LifecycleTest(unittest.TestCase):
             cold.resume(self.token, start)
         with closing(Engine(cold.root)) as copy:
             self.assertEqual(copy.db.execute("SELECT count(*) FROM briefs").fetchone()[0], 1)
+
+    def test_checkpoint_and_warm_recovery(self):
+        pin = self.vault.establish(self.token, authorized=True)
+        with self.assertRaisesRegex(Denied, "Independent agent credential"):
+            self.vault.perform(self.token, pin, self.token, "enroll", agent_credential=self.mac)
+        self.engine.perform(self.token, "stop", reason="fixture")
+        next_pin = self.vault.checkpoint(self.token, pin)
+        self.assertEqual(self.vault.latest(pin), next_pin)
+        token = key()
+        recovered = self.vault.change_credentials(next_pin, "recover_founder", self.recovery,
+                                                  new_token=token, new_recovery=key(), authorized=True)
+        self.assertTrue(self.vault.resume(token, recovered)["stopped"])
 
     def test_mac_and_missing_secrets_fail_closed(self):
         with self.assertRaises(Denied):
@@ -209,7 +231,7 @@ class LifecycleTest(unittest.TestCase):
         def run(op, **values):
             result = subprocess.run([sys.executable, "-B", "-m", "nexora", "--runtime", str(self.root),
                                      op, "--authorize"], cwd=Path(__file__).resolve().parents[1],
-                                    env={**os.environ, **values}, capture_output=True)
+                                    env={**os.environ, **values}, capture_output=True, check=False)
             sensitive = (self.token, self.recovery, replacement, next_recovery, rotated, *values.values())
             self.assertTrue(all(v.encode() not in result.stdout + result.stderr for v in sensitive))
             return result.returncode
@@ -250,9 +272,11 @@ class LifecycleTest(unittest.TestCase):
         with self.assertRaises(Denied):
             self.vault.change_credentials(pin, "rotate", key(), new_token=key(), authorized=True)
         self.assertEqual(pin, self.vault.latest(pin))
-        with patch.object(self.vault, "_checkpoint", side_effect=OSError("synthetic interruption")):
-            with self.assertRaises(OSError):
-                self.vault.change_credentials(pin, "rotate", self.token, new_token=key(), authorized=True)
+        with (
+            patch.object(self.vault, "_checkpoint", side_effect=OSError("synthetic interruption")),
+            self.assertRaises(OSError),
+        ):
+            self.vault.change_credentials(pin, "rotate", self.token, new_token=key(), authorized=True)
         cold = Vault(self.vault.directory, self.base/"new-runtime", self.mac)
         with self.assertRaisesRegex(Denied, "Interrupted"):
             cold.resume(self.token, pin)
@@ -260,3 +284,32 @@ class LifecycleTest(unittest.TestCase):
         recovered = cold.change_credentials(pin, "recover_founder", self.recovery, new_token=new,
                                             new_recovery=key(), authorized=True)
         self.assertEqual(cold.latest(pin), recovered)
+
+
+class QueryBoundaryTest(unittest.TestCase):
+    def test_digest_ignores_unrelated_schema_objects(self):
+        from nexora.storage import state_digest
+
+        with closing(connect(":memory:")) as db:
+            db.executescript(SCHEMA)
+            before = state_digest(db)
+            db.execute('CREATE TABLE "fixture with spaces"(label TEXT)')
+            db.execute('INSERT INTO "fixture with spaces" VALUES (?)', ("تجربة",))
+            self.assertEqual(before, state_digest(db))
+            db.execute("INSERT INTO clearances VALUES(1,NULL,?)", ("تجربة",))
+            self.assertNotEqual(before, state_digest(db))
+
+    def test_all_credential_namespaces_are_reserved(self):
+        with closing(connect(":memory:")) as db:
+            db.executescript(SCHEMA)
+            actor, recovery, retired, session = (key() for _ in range(4))
+            db.execute("INSERT INTO actors(id,principal,role,credential,qualification) VALUES(?,?,?,?,?)",
+                       ("fixture", "fixture", "test", digest(actor), "fixture"))
+            security.install(db, actor, recovery)
+            db.execute("INSERT INTO retired VALUES(?)", (digest(retired),))
+            db.execute("INSERT INTO sessions VALUES(?,0,1)", (digest(session),))
+            for value in (actor, recovery, retired, session):
+                with self.assertRaises(Denied):
+                    security.unused(db, value)
+            fresh = key() + "'"
+            self.assertEqual(security.unused(db, fresh), digest(fresh))

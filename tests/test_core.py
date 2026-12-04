@@ -11,7 +11,7 @@ from nexora.backup import restore, snapshot
 from nexora.council_dashboard import council_dashboard
 from nexora.dashboard import dashboard
 from nexora.engine import Engine
-from nexora.policy import CHECKS, GATES, ROLES, Denied, digest
+from nexora.policy import CHECKS, GATES, ROLES, Denied
 from nexora.runtime import local_root, resources
 from nexora.storage import verify
 
@@ -315,9 +315,11 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(self.e.db.execute("SELECT count(*) FROM reviews").fetchone()[0], 0)
 
     def test_receipt_write_failure_rolls_back_and_secrets_stay_out_of_audit(self):
-        with patch.object(self.e, "authenticate", side_effect=OSError("synthetic disk failure")):
-            with self.assertRaises(OSError):
-                self.e.perform(self.founder, "stop", reason="fixture")
+        with (
+            patch.object(self.e, "authenticate", side_effect=OSError("synthetic disk failure")),
+            self.assertRaises(OSError),
+        ):
+            self.e.perform(self.founder, "stop", reason="fixture")
         self.assertEqual(self.e.db.execute("SELECT stopped FROM control").fetchone()[0], 0)
         # Exercise the dispatcher's redaction contract for a handler returning a credential.
         sentinel = secrets.token_urlsafe()

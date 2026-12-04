@@ -1,6 +1,6 @@
 """Local, synthetic examples exercising the normal authenticated NSSEC entry points."""
-import secrets
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -9,8 +9,8 @@ from contextlib import closing
 from pathlib import Path
 
 from nexora.backup import restore, snapshot
-from nexora.council_roles import MANDATORY, PROPOSED, SEATS, STAGES, charter
 from nexora.council_dashboard import council_dashboard
+from nexora.council_roles import MANDATORY, PROPOSED, SEATS, STAGES, charter
 from nexora.engine import ACTIONS, Engine
 from nexora.policy import CHECKS, Denied, canonical
 from nexora.storage import event, transaction, verify
@@ -224,7 +224,7 @@ class CouncilTests(unittest.TestCase):
         cmd = [sys.executable, "-B", "-m", "nexora", "--runtime", str(self.root/"live"),
                "council-dashboard", str(output)]
         def invoke(token):
-            return subprocess.run(cmd, env={**os.environ, "NEXORA_TOKEN": token}, capture_output=True,
+            return subprocess.run(cmd, env={**os.environ, "NEXORA_TOKEN": token}, capture_output=True, check=False,
                                   cwd=Path(__file__).resolve().parents[1]).returncode
         self.assertNotEqual(invoke("invalid"), 0)
         self.assertFalse(output.exists())

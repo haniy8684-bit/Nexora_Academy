@@ -30,10 +30,14 @@ def install(db, token, recovery):
 
 def unused(db, value):
     hashed = fingerprint(value)
-    for table, column in (("actors", "credential"), ("security", "recovery"), ("retired", "digest"),
-                          ("sessions", "digest")):
-        require(not db.execute(f"SELECT 1 FROM {table} WHERE {column}=?", (hashed,)).fetchone(),
-                "A fresh independent credential is required")
+    collision = db.execute("""
+        SELECT 1 FROM actors WHERE credential=?
+        UNION ALL SELECT 1 FROM security WHERE recovery=?
+        UNION ALL SELECT 1 FROM retired WHERE digest=?
+        UNION ALL SELECT 1 FROM sessions WHERE digest=?
+        LIMIT 1
+    """, (hashed,) * 4).fetchone()
+    require(collision is None, "A fresh independent credential is required")
     return hashed
 
 

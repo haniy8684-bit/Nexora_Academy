@@ -7,7 +7,6 @@ import dis
 import sys
 from types import CodeType
 
-
 SCOPE = {
     "council.py": "*",
     "council_dashboard.py": "*",

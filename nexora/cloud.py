@@ -3,16 +3,17 @@
 The independently retained current SHA-256 is mandatory. A file in the backup directory
 is never accepted as its own trust anchor. The active SQLite file stays on local disk.
 """
-import json
 import hmac
+import json
 import os
 import re
 import tempfile
-from contextlib import closing
+from contextlib import closing, suppress
+from importlib import import_module
 from pathlib import Path
 
 from . import security
-from .backup import snapshot, restore, verify_backup
+from .backup import restore, snapshot, verify_backup
 from .engine import Engine
 from .policy import canonical, require
 from .runtime import local_root
@@ -22,14 +23,13 @@ from .storage import connect, receipt, verify
 def colab_secret(name, reader=None):
     if reader is None:
         try:
-            from google.colab import userdata
-            reader = userdata.get
+            reader = import_module("google.colab.userdata").get
         except ImportError:
             raise ValueError("Colab Secrets unavailable") from None
-    try:
+    # Provider exceptions may contain private data. All read failures use the same denial.
+    value = None
+    with suppress(Exception):
         value = reader(name)
-    except Exception:
-        value = None
     require(isinstance(value, str) and bool(value.strip()), "Required Colab Secret unavailable: " + name)
     return value
 
@@ -220,11 +220,13 @@ class Vault:
             if not cold_recovery:
                 # Reserve the current cloud generation only after validating the
                 # operation on a private local copy. A failed proof cannot freeze it.
-                with tempfile.TemporaryDirectory(dir=self.root) as trial:
-                    with closing(connect(Path(trial) / "trial.sqlite3")) as test_db:
-                        engine.db.backup(test_db)
-                        security.change(test_db, action, proof, new_token=new_token, new_recovery=new_recovery,
-                                        authorized=True)
+                with (
+                    tempfile.TemporaryDirectory(dir=self.root) as trial,
+                    closing(connect(Path(trial) / "trial.sqlite3")) as test_db,
+                ):
+                    engine.db.backup(test_db)
+                    security.change(test_db, action, proof, new_token=new_token, new_recovery=new_recovery,
+                                    authorized=True)
             guard = self.directory / (pin + ".guard")
             if not (action == "recover_founder" and guard.exists()):
                 self._write(guard, {"parent": pin, "operation": action})

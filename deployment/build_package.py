@@ -20,7 +20,7 @@ FILES = (
     "nexora/council_dashboard.py", "nexora/council_dashboard_ar.html",
     "docs/NSSEC_ARCHITECTURE_AR.html", "docs/NSSEC_AUTHORITY_MATRIX_AR.html",
     "colab/Nexora_Bootstrap.ipynb", "deployment/build_package.py", "deployment/measure_coverage.py",
-    "deployment/critical_branches.py",
+    "deployment/critical_branches.py", "tests/test_hardening.py", "deployment/coverage.ini",
 )
 
 
@@ -53,5 +53,5 @@ def build(output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("output", type=Path, nargs="?", default=ROOT / "deployment/Nexora_Engine_Phase03_2.zip")
+    parser.add_argument("output", type=Path, nargs="?", default=ROOT / "deployment/Nexora_Engine_Phase03_3.zip")
     print(build(parser.parse_args().output))

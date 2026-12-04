@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import runpy
 import secrets
 import subprocess
 import sys
@@ -16,8 +17,8 @@ from deployment.build_package import FILES, build
 from deployment.critical_branches import expected, monitor
 from nexora.backup import snapshot
 from nexora.engine import Engine
-from nexora.quality import screen
 from nexora.policy import CHECKS
+from nexora.quality import screen
 from nexora.storage import connect, event, verify
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,8 +30,7 @@ class DeliveryTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / "council.py"
             path.write_text(source, encoding="utf-8")
-            namespace = {}
-            exec(compile(source, str(path), "exec"), namespace)
+            namespace = runpy.run_path(str(path))
             inventory = expected([path])
             self.assertEqual(len(inventory), 4)
             api = sys.monitoring
@@ -66,9 +66,9 @@ class DeliveryTest(unittest.TestCase):
             root = Path(name)
             args = [sys.executable, "-B", "-m", "nexora", "--runtime", str(root / "runtime")]
             recovery = secrets.token_urlsafe(32)
-            def cli(*options, token=""):
-                return subprocess.run([*args, *map(str, options)], cwd=ROOT, capture_output=True,
-                                      env={**os.environ, "NEXORA_TOKEN": token, "NEXORA_RECOVERY": recovery}, encoding="utf-8")
+            def cli(*options, token="", **env):
+                return subprocess.run([*args, *map(str, options)], cwd=ROOT, capture_output=True, check=False,
+                                      env={**os.environ, "NEXORA_TOKEN": token, "NEXORA_RECOVERY": recovery, **env}, encoding="utf-8")
             token = secrets.token_urlsafe(32)
             setup = cli("init", "fixture", "--authorize", token=token)
             self.assertEqual(setup.returncode, 0, setup.stderr)
@@ -79,6 +79,35 @@ class DeliveryTest(unittest.TestCase):
             self.assertIn("محاكاة", (root / "report.html").read_text(encoding="utf-8"))
             self.assertNotEqual(cli("verify", token="unauthorized").returncode, 0)
             self.assertEqual(len(json.loads(cli("verify", token=token).stdout)["audit_head"]), 64)
+
+            def result(*options, **env):
+                process = cli(*options, token=token, **env)
+                self.assertEqual(process.returncode, 0, process.stderr)
+                return json.loads(process.stdout)
+
+            self.assertIn("executive", result("roles")["simulated_role_catalog"])
+            self.assertTrue(result("council-roles")["council"])
+            data = root / "args.json"
+            data.write_text(json.dumps({"role": "executive", "principal": "fixture-agent"}), encoding="utf-8")
+            actor = result("act", "enroll", data, NEXORA_AGENT_TOKEN=secrets.token_urlsafe(32))
+            self.assertEqual(set(actor), {"id"})
+            data.write_text(json.dumps({"target": actor["id"]}), encoding="utf-8")
+            self.assertIsNone(result("act", "revoke", data))
+            self.assertNotEqual(cli("inspect", "unknown", token=token).returncode, 0)
+            backup = result("backup", root / "backups")
+            pin, folder = backup["sha256"], backup["folder"]
+            self.assertEqual(result("verify-backup", folder, pin)["schema"], 2)
+            fresh = [sys.executable, "-B", "-m", "nexora", "--runtime"]
+            args = [*fresh, str(root / "restored")]
+            result("restore", folder, pin)
+            self.assertTrue(result("verify")["audit_head"])
+            args = [*fresh, str(root / "recovered")]
+            replacement = secrets.token_urlsafe(32)
+            result("recover-backup", folder, pin, "--authorize", NEXORA_NEW_TOKEN=replacement,
+                   NEXORA_NEW_RECOVERY=secrets.token_urlsafe(32))
+            token = replacement
+            revoked = result("revoke-founder", "--authorize", "--backup-to", root / "revoked")
+            self.assertEqual(len(revoked["sha256"]), 64)
 
     def test_archive_manifest_allowlist_and_reproducibility(self):
         with tempfile.TemporaryDirectory() as name:
@@ -113,7 +142,7 @@ from pathlib import Path
 google = types.ModuleType('google')
 colab = types.ModuleType('google.colab')
 colab.userdata = types.SimpleNamespace(get=os.environ.__getitem__)
-sys.modules.update({'google': google, 'google.colab': colab})
+sys.modules.update({'google': google, 'google.colab': colab, 'google.colab.userdata': colab.userdata})
 notebook = json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))
 for cell in notebook['cells']:
     if cell['cell_type'] == 'code':
@@ -135,7 +164,7 @@ assert set(issued) == {'id'}
                 result = subprocess.run([sys.executable, "-B", "-c", script, str(ROOT/"colab/Nexora_Bootstrap.ipynb")],
                                         cwd=work, env={**os.environ, **settings, "TMP": str(work),
                                         "TEMP": str(work), "TMPDIR": str(work), "NEXORA_PACKAGE_SHA256": pin},
-                                        capture_output=True)
+                                        capture_output=True, check=False)
                 self.assertEqual(result.returncode == 0, success, "Notebook simulation failed")
                 self.assertTrue(all(v.encode() not in result.stdout + result.stderr for v in (founder, recovery, key)))
 

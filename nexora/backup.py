@@ -83,10 +83,12 @@ def verify_backup(root, folder, expected):
     folder = Path(folder).expanduser().resolve()
     root = local_root(root, drive=folder.parent)
     root.mkdir(parents=True, exist_ok=True)
-    with receipt(root, "verify_backup"), verified_copy(root, folder, expected) as copy:
-        with closing(connect(copy)) as db:
-            return {"sha256": expected, "schema": db.execute("PRAGMA user_version").fetchone()[0],
-                    "stopped": bool(db.execute("SELECT stopped FROM control").fetchone()[0])}
+    with (
+        receipt(root, "verify_backup"), verified_copy(root, folder, expected) as copy,
+        closing(connect(copy)) as db,
+    ):
+        return {"sha256": expected, "schema": db.execute("PRAGMA user_version").fetchone()[0],
+                "stopped": bool(db.execute("SELECT stopped FROM control").fetchone()[0])}
 
 
 def restore(root, folder, expected, token, *, operation="restore", new_token=None, new_recovery=None,

@@ -1,0 +1,91 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>تدقيق محرك Nexora • المرحلة 03.3</title><style>body{font:17px/1.8 system-ui;color:#172e3b;background:#f7faf9;max-width:62rem;margin:3rem auto;padding:0 1.2rem}h1,h2{color:#145c58}table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:.55rem;border-bottom:1px solid #bdceca}pre,code{direction:ltr;unicode-bidi:isolate}pre{overflow:auto;background:white;padding:1rem;text-align:left}code{overflow-wrap:anywhere}</style><main><h1>تقرير ضبط جودة المحرك</h1><p>المرحلة 03.3 · 4 ديسمبر 2026 · إعداد وفحص Codex · مرشح معروض للمراجعة المستقلة وقرار المؤسس.</p><h2>نتائج إعادة التشغيل</h2><p>البيئة Linux، والمفسّر CPython 3.14.2 داخل بيئة أدوات الأكاديمية. قاعدة المقارنة f9ebb7d. انطبقت النتائج اليدوية على النطاقات المبينة أدناه.</p><table><tr><th>الفحص ونطاقه</th><th>الدليل</th></tr><tr><td><code>coverage run -m pytest -q</code></td><td>78 اختباراً و37 اختباراً فرعياً ناجحاً. استُخدم إعداد deployment/coverage.ini وملف بيانات جديد.</td></tr><tr><td><code>coverage report --precision=2 -m</code></td><td>98.86% للأسطر التنفيذية والفروع معاً. تساوي 99% عند التقريب.</td></tr><tr><td><code>python deployment/measure_coverage.py</code></td><td>1301 من 1313 سطراً وفق عدّاد CPython، و218 من 218 وجهة قرار محددة، عبر 24 عملية.</td></tr><tr><td><code>ruff check nexora tests deployment</code></td><td>اجتاز الفحص.</td></tr><tr><td><code>mypy nexora</code></td><td>14 ملفاً دون أخطاء.</td></tr><tr><td><code>bandit -qr nexora</code></td><td>صفر ملاحظات في التطبيق.</td></tr><tr><td><code>pip-audit --local --strict --progress-spinner off</code></td><td>خروج 0، دون ثغرات معروفة في الحزم المثبتة في بيئة الأدوات وقت الفحص.</td></tr></table><h2>الفجوة وحدود الاستدلال</h2><p>يشمل مقام Coverage.py ملفات Python الأربعة عشر في nexora. بقيت عشر عبارات وخمس وجهات فرعية في runtime.py تخص تجاوز فحص المسار الخاص بـ POSIX وفحص القرص الشبكي وقراءة الذاكرة عبر واجهات Windows. يتطلب إثبات سلوك النظام هناك تجربة أصلية على Windows. لوحة HTML والتشغيل في Colab الحقيقي خارج مقام القياس، واستخدم اختبار الدفتر مزوّداً اصطناعياً.</p><p>بقي تعريف القرارات الحرجة وعتبة الأسطر 95% مطابقين للقاعدة. عُدّت بروتوكولات خروج مدير السياق منفصلة كما في 03.2، ونُفّذ 3 من 6 اتجاهات. الاتجاهات الثلاثة الغائبة تخص ابتلاع الاستثناء عند الخروج في Engine.perform وchange وsession.</p><h2>سلامة الاختبارات والمراجعة الأمنية</h2><p>قورنت شجرة Python للاختبارات الأربعة السابقة بالقاعدة حسب الصنف والدالة واستدعاء التحقق ومعاملاته وتكراره. بقيت جميع الدوال وتعبيرات التحقق السابقة. وأظهر فحص الفروق استمرار تحقق الاستثناءات بعد جمع مديري السياق، وتقابل check=False مع السلوك الافتراضي السابق. توسعت اختبارات واجهة الأوامر والاستعادة ورفض الاعتمادات المتكررة، وتستخدم بيانات اصطناعية.</p><p>تستخدم فحوص الاعتمادات معاملات SQL مربوطة، وتقتصر بصمة الحالة على جداول ذات استعلامات ثابتة. يحجب قارئ أسرار Colab تفاصيل أخطاء المزوّد. عند توسيع Bandit ليشمل deployment ظهرت B404 وB603 منخفضتا الشدة في measure_coverage.py عند استيراد subprocess وتشغيل unittest. راجع المُعدّ الاستدعاء عند السطر 64. يستخدم المفسّر الحالي وقائمة معاملات ثابتة دون صدفة أو مدخلات مستخدم، ويشترط موثوقية شجرة الاختبارات. بقي التنبيهان ظاهرين للمراجع.</p><h2>دليل التسليم المستقل</h2><p>بُني الأرشيف من قائمة سماح، واستُخرج في مجلد مؤقت منفصل. طابقت مجموعة الملفات القائمة مع MANIFEST.json، وطابقت بصمات الملفات الـ38 سجلاتها. نجح Pytest من جذر الاستخراج (78 و37 فرعياً)، وأنتج البناء من الملفات المستخرجة البصمة نفسها. تحقّق sha256sum من ملف البصمة الخارجي.</p><p>بصمة المرشح <code>d22539279974ca3ef07d28743af1caa22d6ecc376c9f27b21cf1f27b84f82df0</code></p><details><summary>مخرجات قياس التغطية التفصيلية</summary><pre dir="ltr">Name                          Stmts   Miss Branch BrPart   Cover   Missing
+--------------------------------------------------------------------------
+nexora/__init__.py                1      0      0      0 100.00%
+nexora/__main__.py              112      0     40      0 100.00%
+nexora/backup.py                100      0      8      0 100.00%
+nexora/cloud.py                 175      0     26      0 100.00%
+nexora/council.py                73      0     20      0 100.00%
+nexora/council_dashboard.py      57      0     20      0 100.00%
+nexora/council_roles.py          13      0      0      0 100.00%
+nexora/dashboard.py              27      0      0      0 100.00%
+nexora/engine.py                272      0     42      0 100.00%
+nexora/policy.py                 21      0      2      0 100.00%
+nexora/quality.py                32      0     14      0 100.00%
+nexora/runtime.py                51     10     28      3  81.01%   14-&gt;16, 34-35, 49-59
+nexora/security.py               84      0     12      0 100.00%
+nexora/storage.py                77      0     12      0 100.00%
+--------------------------------------------------------------------------
+TOTAL                          1095     10    224      3  98.86%
+</pre><pre dir="ltr">{
+  &quot;covered&quot;: 1301,
+  &quot;critical_observed&quot;: 218,
+  &quot;critical_total&quot;: 218,
+  &quot;executable&quot;: 1313,
+  &quot;missing_branches&quot;: [],
+  &quot;missing_with_exit&quot;: [
+    &quot;with-exit/engine.py:Engine.perform:100:1222:target&quot;,
+    &quot;with-exit/security.py:change:53:1198:target&quot;,
+    &quot;with-exit/security.py:session:115:538:target&quot;
+  ],
+  &quot;modules&quot;: {
+    &quot;__init__.py&quot;: [
+      1,
+      1
+    ],
+    &quot;__main__.py&quot;: [
+      117,
+      117
+    ],
+    &quot;backup.py&quot;: [
+      110,
+      110
+    ],
+    &quot;cloud.py&quot;: [
+      187,
+      187
+    ],
+    &quot;council.py&quot;: [
+      80,
+      80
+    ],
+    &quot;council_dashboard.py&quot;: [
+      64,
+      64
+    ],
+    &quot;council_roles.py&quot;: [
+      106,
+      106
+    ],
+    &quot;dashboard.py&quot;: [
+      36,
+      36
+    ],
+    &quot;engine.py&quot;: [
+      311,
+      311
+    ],
+    &quot;policy.py&quot;: [
+      40,
+      40
+    ],
+    &quot;quality.py&quot;: [
+      37,
+      37
+    ],
+    &quot;runtime.py&quot;: [
+      42,
+      54
+    ],
+    &quot;security.py&quot;: [
+      92,
+      92
+    ],
+    &quot;storage.py&quot;: [
+      78,
+      78
+    ]
+  },
+  &quot;processes&quot;: 24,
+  &quot;with_exit_observed&quot;: 3,
+  &quot;with_exit_total&quot;: 6
+}</pre></details><h2>سجل القرار</h2><p>صحّح Codex وجهة البناء الافتراضية من اسم 03.2 إلى 03.3 لتطابق المرشح المطلوب. بُني الملف بالاسم الجديد واختُبرت إعادة إنتاجه. التقرير ونقطة الاستئناف دليلان خارجيان للأرشيف. تبقى المراجعات العلمية والتربوية واللغوية المستقلة وتوثيق قرار المؤسس للنسخة ذات البصمة أعلاه معلّقة. الحالة الحالية مرشح هندسي، والنشر معلق.</p></main></html>

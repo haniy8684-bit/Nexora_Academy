@@ -2,10 +2,9 @@
 import json
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from .policy import canonical, digest, require
-
 
 SCHEMA = """
 CREATE TABLE control(id INTEGER PRIMARY KEY CHECK(id=1), stopped INTEGER NOT NULL,
@@ -62,14 +61,30 @@ def state_digest(db):
     """Bind control and authorization records to the most recent audit event."""
     import hashlib
     stamp = hashlib.sha256()
-    tables = ("actors", "briefs", "tasks", "deps", "versions", "reviews", "clearances")
+    tables = (
+        ("actors", "SELECT * FROM actors ORDER BY rowid"),
+        ("briefs", "SELECT * FROM briefs ORDER BY rowid"),
+        ("tasks", "SELECT * FROM tasks ORDER BY rowid"),
+        ("deps", "SELECT * FROM deps ORDER BY rowid"),
+        ("versions", "SELECT * FROM versions ORDER BY rowid"),
+        ("reviews", "SELECT * FROM reviews ORDER BY rowid"),
+        ("clearances", "SELECT * FROM clearances ORDER BY rowid"),
+    )
     if db.execute("PRAGMA user_version").fetchone()[0] == 2:
-        tables += ("security", "retired", "sessions")
+        tables += (
+            ("security", "SELECT * FROM security ORDER BY rowid"),
+            ("retired", "SELECT * FROM retired ORDER BY rowid"),
+            ("sessions", "SELECT * FROM sessions ORDER BY rowid"),
+        )
     if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='nssec_cases'").fetchone():
-        tables += ("nssec_cases", "nssec_plans", "nssec_findings")
-    for table in tables:
+        tables += (
+            ("nssec_cases", "SELECT * FROM nssec_cases ORDER BY rowid"),
+            ("nssec_plans", "SELECT * FROM nssec_plans ORDER BY rowid"),
+            ("nssec_findings", "SELECT * FROM nssec_findings ORDER BY rowid"),
+        )
+    for table, query in tables:
         stamp.update(table.encode("ascii"))
-        for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid"):
+        for row in db.execute(query):
             stamp.update(canonical(list(row)).encode("utf-8"))
             stamp.update(b"\n")
     stamp.update(canonical(list(one(db, "SELECT stopped,epoch FROM control"))).encode("utf-8"))
@@ -79,7 +94,7 @@ def state_digest(db):
 def event(db, actor, action, **detail):
     control = one(db, "SELECT head,entries FROM control")
     seq = control["entries"] + 1
-    stamp = datetime.now(timezone.utc).isoformat()
+    stamp = datetime.now(UTC).isoformat()
     detail["state_hash"] = state_digest(db)
     values = [seq, stamp, actor, action, canonical(detail), control["head"]]
     sha = digest(canonical(values))
@@ -111,7 +126,7 @@ def receipt(root, action):
     path = root / "security-operations.jsonl"
     def record(status):
         with path.open("a", encoding="utf-8") as stream:
-            stream.write(canonical({"utc": datetime.now(timezone.utc).isoformat(),
+            stream.write(canonical({"utc": datetime.now(UTC).isoformat(),
                                     "operation": action, "status": status}) + "\n")
     record("started")
     try:
